@@ -10,7 +10,7 @@
     <meta http-equiv="Expires" content="0">
     <link rel="icon" href="./gobby.svg" type="image/svg+xml">
     <title>Gobby's Garden Dash</title>
-    <link rel="stylesheet" href="./style.css?v=a2d1d02">
+    <link rel="stylesheet" href="./style.css?v=20261212">
   </head>
   <body>
     <main class="game-shell">
@@ -19,9 +19,13 @@
           <span class="brand-mark" aria-hidden="true"><img src="./gobby.svg" alt=""></span>
           <span>Gobby's Garden Dash</span>
         </div>
-        <button class="icon-button" id="soundButton" type="button" aria-label="Mute sound" title="Mute sound">
-          <span id="soundIcon" aria-hidden="true">♪</span>
-        </button>
+        <div class="topbar-actions">
+          <div class="points-pill"><span aria-hidden="true">◆</span><strong id="pointsValue">0</strong><span>pts</span></div>
+          <button class="shop-button" id="shopButton" type="button" aria-label="Open Gobby collection">Collection</button>
+          <button class="icon-button" id="soundButton" type="button" aria-label="Mute sound" title="Mute sound">
+            <span id="soundIcon" aria-hidden="true">♪</span>
+          </button>
+        </div>
       </header>
 
       <section class="game-area" aria-label="Gobby's Garden Dash game">
@@ -69,6 +73,29 @@
         <button id="rightButton" type="button" aria-label="Move right">→</button>
       </div>
     </main>
-    <script src="./script.js?v=a2d1d02"></script>
+
+    <div class="shop-modal hidden" id="shopModal" role="dialog" aria-modal="true" aria-labelledby="shopTitle">
+      <div class="shop-panel">
+        <header class="shop-header">
+          <div>
+            <p class="eyebrow">Gobby collection</p>
+            <h2 id="shopTitle">Skins &amp; Wallpapers</h2>
+          </div>
+          <div class="shop-header-actions">
+            <div class="points-pill"><span aria-hidden="true">◆</span><strong id="shopPointsValue">0</strong><span>pts</span></div>
+            <button class="close-button" id="closeShopButton" type="button" aria-label="Close collection">×</button>
+          </div>
+        </header>
+
+        <div class="shop-tabs" role="tablist" aria-label="Collection categories">
+          <button class="shop-tab active" id="skinsTab" type="button" role="tab" aria-selected="true" data-tab="skins">Gobby skins</button>
+          <button class="shop-tab" id="wallpapersTab" type="button" role="tab" aria-selected="false" data-tab="wallpapers">Wallpapers</button>
+        </div>
+
+        <div class="shop-grid" id="skinsGrid" role="tabpanel" aria-labelledby="skinsTab"></div>
+        <div class="shop-grid hidden" id="wallpapersGrid" role="tabpanel" aria-labelledby="wallpapersTab"></div>
+      </div>
+    </div>
+    <script src="./script.js?v=20261212"></script>
   </body>
 </html>

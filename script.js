@@ -11,6 +11,42 @@ const soundButton = document.getElementById("soundButton");
 const soundIcon = document.getElementById("soundIcon");
 const leftButton = document.getElementById("leftButton");
 const rightButton = document.getElementById("rightButton");
+const shopButton = document.getElementById("shopButton");
+const shopModal = document.getElementById("shopModal");
+const closeShopButton = document.getElementById("closeShopButton");
+const pointsValue = document.getElementById("pointsValue");
+const shopPointsValue = document.getElementById("shopPointsValue");
+const skinsGrid = document.getElementById("skinsGrid");
+const wallpapersGrid = document.getElementById("wallpapersGrid");
+
+const skins = [
+  { id: "classic", name: "Classic Gobby", cost: 100, luck: 1.1, filter: "" },
+  { id: "golden", name: "Golden Gobby", cost: 250, luck: 1.3, filter: "preview-golden" },
+  { id: "rainbow", name: "Rainbow Gobby", cost: 600, luck: 1.6, filter: "preview-rainbow" },
+  { id: "ninja", name: "Ninja Gobby", cost: 1500, luck: 2.0, filter: "preview-ninja" },
+  { id: "zombie", name: "Zombie Gobby", cost: 3500, luck: 2.5, filter: "preview-zombie" },
+  { id: "cyber", name: "Cyber Gobby", cost: 8000, luck: 3.1, filter: "preview-cyber" },
+  { id: "lava", name: "Lava Gobby", cost: 20000, luck: 3.8, filter: "preview-lava" },
+  { id: "galaxy", name: "Galaxy Gobby", cost: 50000, luck: 4.6, filter: "preview-galaxy" },
+  { id: "diamond", name: "Diamond Gobby", cost: 125000, luck: 5.5, filter: "preview-diamond" },
+  { id: "void", name: "Void God Gobby", cost: 300000, luck: 7.0, filter: "preview-void" }
+];
+
+const wallpapers = [
+  { id: "monogram", name: "Gobby Monogram", description: "Pastel silhouette pattern", cost: 500 },
+  { id: "cyber", name: "Neon Cyber Grid", description: "Holographic cyber grid", cost: 1200 },
+  { id: "comic", name: "Comic Strip Gobby", description: "Retro pop-art panels", cost: 2500 },
+  { id: "cosmic", name: "Cosmic Nebula", description: "Deep-space constellations", cost: 5000 },
+  { id: "gold", name: "24K Gold Vault", description: "Metallic crown & diamond vault", cost: 10000 }
+];
+
+const collection = {
+  points: Number(localStorage.getItem("gobbyPoints") || 0),
+  ownedSkins: JSON.parse(localStorage.getItem("gobbyOwnedSkins") || "[]"),
+  ownedWallpapers: JSON.parse(localStorage.getItem("gobbyOwnedWallpapers") || "[]"),
+  selectedSkin: localStorage.getItem("gobbySelectedSkin") || "",
+  selectedWallpaper: localStorage.getItem("gobbySelectedWallpaper") || ""
+};
 
 const gobby = new Image();
 gobby.src = "./gobby.svg";
@@ -44,6 +80,74 @@ function beep(frequency, duration, volume = 0.05) {
   oscillator.connect(gain).connect(audioContext.destination);
   oscillator.start();
   oscillator.stop(audioContext.currentTime + duration);
+}
+
+function formatPoints(value) {
+  return new Intl.NumberFormat("en-US").format(value);
+}
+
+function saveCollection() {
+  localStorage.setItem("gobbyPoints", String(collection.points));
+  localStorage.setItem("gobbyOwnedSkins", JSON.stringify(collection.ownedSkins));
+  localStorage.setItem("gobbyOwnedWallpapers", JSON.stringify(collection.ownedWallpapers));
+  localStorage.setItem("gobbySelectedSkin", collection.selectedSkin);
+  localStorage.setItem("gobbySelectedWallpaper", collection.selectedWallpaper);
+  updatePoints();
+  renderCollection();
+}
+
+function updatePoints() {
+  pointsValue.textContent = formatPoints(collection.points);
+  shopPointsValue.textContent = formatPoints(collection.points);
+}
+
+function selectedSkin() {
+  return skins.find(skin => skin.id === collection.selectedSkin) || { id: "", luck: 1, filter: "" };
+}
+
+function renderCollection() {
+  skinsGrid.innerHTML = skins.map(skin => {
+    const owned = collection.ownedSkins.includes(skin.id);
+    const selected = collection.selectedSkin === skin.id;
+    const action = selected ? "Equipped" : owned ? "Equip" : `Buy · ${formatPoints(skin.cost)} pts`;
+    const disabled = !owned && collection.points < skin.cost;
+    return `
+      <article class="shop-card ${selected ? "selected" : ""}">
+        <div class="skin-preview ${skin.filter}">
+          <img src="./gobby.svg" alt="${skin.name}">
+        </div>
+        <h3>${skin.name}</h3>
+        <span class="luck-label">${skin.luck.toFixed(1)}x luck${!owned ? ` · ${formatPoints(skin.cost)} pts` : ""}</span>
+        <button class="buy-button ${owned ? "owned" : ""} ${selected ? "selected" : ""}" type="button"
+          data-skin="${skin.id}" ${disabled ? "disabled" : ""}>${action}</button>
+      </article>`;
+  }).join("");
+
+  wallpapersGrid.innerHTML = wallpapers.map(wallpaper => {
+    const owned = collection.ownedWallpapers.includes(wallpaper.id);
+    const selected = collection.selectedWallpaper === wallpaper.id;
+    const action = selected ? "Equipped" : owned ? "Equip" : `Buy · ${formatPoints(wallpaper.cost)} pts`;
+    const disabled = !owned && collection.points < wallpaper.cost;
+    return `
+      <article class="shop-card ${selected ? "selected" : ""}">
+        <div class="wallpaper-preview ${wallpaper.id}"></div>
+        <h3>${wallpaper.name}</h3>
+        <span class="wallpaper-description">${wallpaper.description}</span>
+        <button class="buy-button ${owned ? "owned" : ""} ${selected ? "selected" : ""}" type="button"
+          data-wallpaper="${wallpaper.id}" ${disabled ? "disabled" : ""}>${action}</button>
+      </article>`;
+  }).join("");
+}
+
+function openShop() {
+  renderCollection();
+  shopModal.classList.remove("hidden");
+  closeShopButton.focus();
+}
+
+function closeShop() {
+  shopModal.classList.add("hidden");
+  shopButton.focus();
 }
 
 function resizeCanvas() {
@@ -155,7 +259,8 @@ function loop(now) {
         beep(150, 0.18, 0.07);
         canvas.animate([{ transform: "translateX(-5px)" }, { transform: "translateX(5px)" }, { transform: "translateX(0)" }], { duration: 220 });
       } else {
-        state.score += 10;
+        const earned = Math.round(10 * selectedSkin().luck);
+        state.score += earned;
         burst(item.x, item.y, "#84a95b");
         beep(620 + Math.min(state.score, 300), 0.08, 0.04);
       }
@@ -192,6 +297,57 @@ function loop(now) {
 function drawBackground() {
   const w = canvas.gameWidth;
   const h = canvas.gameHeight;
+  if (collection.selectedWallpaper) {
+    ctx.save();
+    ctx.globalAlpha = 0.92;
+    if (collection.selectedWallpaper === "monogram") {
+      ctx.fillStyle = "#efb9c8";
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = "rgba(255,255,255,.78)";
+      for (let y = 20; y < h; y += 58) {
+        for (let x = 20; x < w; x += 58) ctx.fillRect(x, y, 18, 18);
+      }
+    } else if (collection.selectedWallpaper === "cyber") {
+      ctx.fillStyle = "#17152e";
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = "rgba(0,255,225,.42)";
+      ctx.lineWidth = 1;
+      for (let x = 0; x < w; x += 32) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+      for (let y = 0; y < h; y += 32) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+    } else if (collection.selectedWallpaper === "comic") {
+      ctx.fillStyle = "#fff0ca";
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = "#ef6d58";
+      ctx.lineWidth = 8;
+      for (let x = 0; x < w; x += 120) { ctx.strokeRect(x + 8, 8, 104, h - 16); }
+    } else if (collection.selectedWallpaper === "cosmic") {
+      const nebula = ctx.createLinearGradient(0, 0, w, h);
+      nebula.addColorStop(0, "#17133f");
+      nebula.addColorStop(.5, "#7d3fa7");
+      nebula.addColorStop(1, "#183b72");
+      ctx.fillStyle = nebula;
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = "rgba(255,255,255,.8)";
+      for (let i = 0; i < 80; i++) {
+        ctx.beginPath();
+        ctx.arc((i * 83) % w, (i * 47) % h, i % 7 === 0 ? 2 : 1, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (collection.selectedWallpaper === "gold") {
+      ctx.fillStyle = "#d7ad3d";
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = "rgba(255,225,112,.8)";
+      ctx.lineWidth = 12;
+      for (let x = -h; x < w + h; x += 42) {
+        ctx.beginPath();
+        ctx.moveTo(x, h);
+        ctx.lineTo(x + h, 0);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+    return;
+  }
   const sky = ctx.createLinearGradient(0, 0, 0, h);
   sky.addColorStop(0, "#eaf3ce");
   sky.addColorStop(1, "#cddda7");
@@ -268,7 +424,20 @@ function draw() {
   ctx.translate(state.player.x, state.player.y);
   const scale = state.player.width / 108;
   ctx.scale(scale, scale);
+  const skinFilters = {
+    golden: "sepia(1) saturate(2.2) hue-rotate(355deg) brightness(1.12)",
+    rainbow: "saturate(2.2) hue-rotate(190deg) contrast(1.08)",
+    ninja: "grayscale(.9) brightness(.72) contrast(1.25)",
+    zombie: "hue-rotate(55deg) saturate(1.15) brightness(.86)",
+    cyber: "hue-rotate(145deg) saturate(2.4) contrast(1.25)",
+    lava: "sepia(.8) saturate(2.8) hue-rotate(315deg) brightness(.96)",
+    galaxy: "hue-rotate(220deg) saturate(2) brightness(.95)",
+    diamond: "hue-rotate(160deg) saturate(.7) brightness(1.22)",
+    void: "hue-rotate(255deg) saturate(1.8) brightness(.58) contrast(1.5)"
+  };
+  ctx.filter = skinFilters[collection.selectedSkin] || "none";
   ctx.drawImage(gobby, -54, -46, 108, 92);
+  ctx.filter = "none";
   ctx.restore();
 
   state.particles.forEach(particle => {
@@ -285,6 +454,8 @@ function endGame() {
   state.running = false;
   const best = Math.max(state.score, Number(localStorage.getItem("gobbyGardenBest") || 0));
   localStorage.setItem("gobbyGardenBest", best);
+  collection.points += state.score;
+  saveCollection();
   document.getElementById("finalScore").textContent = state.score;
   document.getElementById("bestScore").textContent = `Best: ${best}`;
   document.getElementById("endEyebrow").textContent = state.score >= 100 ? "Amazing harvest!" : "Nice collecting!";
@@ -331,6 +502,64 @@ soundButton.addEventListener("click", () => {
   soundButton.setAttribute("aria-label", state.muted ? "Unmute sound" : "Mute sound");
   if (!state.muted) beep(520, 0.1);
 });
+
+shopButton.addEventListener("click", openShop);
+closeShopButton.addEventListener("click", closeShop);
+shopModal.addEventListener("click", event => {
+  if (event.target === shopModal) closeShop();
+});
+
+document.querySelectorAll(".shop-tab").forEach(tab => {
+  tab.addEventListener("click", () => {
+    document.querySelectorAll(".shop-tab").forEach(item => {
+      item.classList.toggle("active", item === tab);
+      item.setAttribute("aria-selected", String(item === tab));
+    });
+    const showSkins = tab.dataset.tab === "skins";
+    skinsGrid.classList.toggle("hidden", !showSkins);
+    wallpapersGrid.classList.toggle("hidden", showSkins);
+  });
+});
+
+skinsGrid.addEventListener("click", event => {
+  const button = event.target.closest("[data-skin]");
+  if (!button) return;
+  const skin = skins.find(item => item.id === button.dataset.skin);
+  if (!skin) return;
+  if (collection.ownedSkins.includes(skin.id)) {
+    collection.selectedSkin = skin.id;
+  } else if (collection.points >= skin.cost) {
+    collection.points -= skin.cost;
+    collection.ownedSkins.push(skin.id);
+    collection.selectedSkin = skin.id;
+  }
+  saveCollection();
+  beep(620, 0.08, 0.04);
+});
+
+wallpapersGrid.addEventListener("click", event => {
+  const button = event.target.closest("[data-wallpaper]");
+  if (!button) return;
+  const wallpaper = wallpapers.find(item => item.id === button.dataset.wallpaper);
+  if (!wallpaper) return;
+  if (collection.ownedWallpapers.includes(wallpaper.id)) {
+    collection.selectedWallpaper = wallpaper.id;
+  } else if (collection.points >= wallpaper.cost) {
+    collection.points -= wallpaper.cost;
+    collection.ownedWallpapers.push(wallpaper.id);
+    collection.selectedWallpaper = wallpaper.id;
+  }
+  saveCollection();
+  beep(620, 0.08, 0.04);
+  if (!state.running) draw();
+});
+
+window.addEventListener("keydown", event => {
+  if (event.code === "Escape" && !shopModal.classList.contains("hidden")) closeShop();
+});
+
+updatePoints();
+renderCollection();
 
 resizeCanvas();
 draw();
