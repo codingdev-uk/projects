@@ -252,6 +252,120 @@ kbd {
 
 .final-score span { font-size: 34px; }
 
+.progress-panel {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 14px 18px;
+  border-top: 1px solid #f2e5d9;
+  background: #fffaf5;
+}
+
+.points-total {
+  flex: 0 0 auto;
+}
+
+.points-total strong {
+  display: block;
+  color: #5d3a30;
+  font-size: 22px;
+}
+
+.progress-panel > p {
+  flex: 1;
+  margin: 0;
+  color: #80665b;
+  font-size: 13px;
+}
+
+.shop-button {
+  flex: 0 0 auto;
+  padding: 10px 14px;
+  border: 1px solid #ead7c7;
+  border-radius: 999px;
+  background: #fff;
+  color: #694238;
+  cursor: pointer;
+  font-weight: 900;
+}
+
+.shop-button:disabled {
+  color: #9a8175;
+  cursor: not-allowed;
+}
+
+.pet-shop-dialog {
+  width: min(620px, calc(100% - 28px));
+  max-height: min(80vh, 680px);
+  padding: 22px;
+  border: 2px solid #fff;
+  border-radius: 24px;
+  background: #fffdf9;
+  color: #38251f;
+  box-shadow: 0 24px 70px rgba(89, 55, 38, .28);
+}
+
+.pet-shop-dialog::backdrop {
+  background: rgba(56, 37, 31, .48);
+  backdrop-filter: blur(4px);
+}
+
+.shop-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.shop-header h2 {
+  font-size: 32px;
+}
+
+.shop-header .eyebrow { margin-top: 0; }
+
+.shop-description {
+  color: #80665b;
+  line-height: 1.5;
+}
+
+.pet-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.pet-card {
+  min-height: 92px;
+  padding: 12px;
+  border: 1px solid #ead7c7;
+  border-radius: 15px;
+  background: #fffaf5;
+  color: #694238;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pet-card[aria-pressed="true"] {
+  border-color: #df6848;
+  box-shadow: inset 0 0 0 1px #df6848;
+}
+
+.pet-card:disabled {
+  color: #9a8175;
+  cursor: not-allowed;
+  opacity: .7;
+}
+
+.pet-card strong, .pet-card span {
+  display: block;
+}
+
+.pet-card span {
+  margin-top: 5px;
+  font-size: 12px;
+}
+
 .touch-controls {
   display: none;
   height: 64px;
@@ -286,4 +400,7 @@ kbd {
   h1 { font-size: 40px; }
   h2 { font-size: 36px; }
   .mascot { width: 78px; height: 78px; margin-top: -58px; }
+  .progress-panel { align-items: flex-start; flex-wrap: wrap; gap: 8px 14px; padding: 12px; }
+  .progress-panel > p { flex-basis: calc(100% - 130px); }
+  .shop-button { width: 100%; }
 }
