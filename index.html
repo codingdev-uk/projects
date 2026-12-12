@@ -1,20 +1,667 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>Separated HTML Graph</title>
-  <!-- Link external CSS -->
-  <link rel="stylesheet" href="style.css">
-  <!-- Load Chart.js library -->
-  <script src="https://jsdelivr.net"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gobby's Peanut Butter Chaos: Cinematic Edition</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+    body {
+      background: #1a1b26;
+      color: #fff;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      overflow: hidden;
+    }
+    #hud {
+      width: 600px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #24283b;
+      padding: 12px 20px;
+      border-radius: 12px 12px 0 0;
+      border: 2px solid #414868;
+      border-bottom: none;
+      font-weight: bold;
+    }
+    .stat {
+      font-size: 16px;
+    }
+    .highlight {
+      color: #ff9e64;
+    }
+    canvas {
+      background: linear-gradient(180deg, #a9d6e5 0%, #e0fbfc 75%, #c2a878 75%, #a68a64 100%);
+      border: 2px solid #414868;
+      border-radius: 0 0 12px 12px;
+      display: block;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+    #controls-hint {
+      margin-top: 12px;
+      font-size: 14px;
+      color: #a9b1d6;
+    }
+    kbd {
+      background: #24283b;
+      border: 1px solid #565f89;
+      border-radius: 4px;
+      padding: 2px 6px;
+      font-family: monospace;
+      color: #7aa2f7;
+    }
+  </style>
 </head>
 <body>
 
-  <div class="chart-container">
-    <canvas id="myChart"></canvas>
+  <div id="hud">
+    <div class="stat">Clout: <span id="score" class="highlight">0</span></div>
+    <div class="stat">Chores Dodged: <span id="dodged" class="highlight">0</span></div>
+    <div class="stat">Vibe: <span id="vibe" class="highlight">Chill</span></div>
+  </div>
+  <canvas id="gameCanvas" width="600" height="400"></canvas>
+  <div id="controls-hint">
+    Move: <kbd>A</kbd> / <kbd>D</kbd> or <kbd>←</kbd> / <kbd>→</kbd> &nbsp;|&nbsp;
+    Jump: <kbd>W</kbd> or <kbd>↑</kbd> &nbsp;|&nbsp;
+    Hero Funk Dance: <kbd>SPACE</kbd>
   </div>
 
-  <!-- Link external JavaScript (placed at the bottom so the canvas loads first) -->
-  <script src="script.js"></script>
-</body>
-</html>
+<script>
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+const scoreEl = document.getElementById('score');
+const dodgedEl = document.getElementById('dodged');
+const vibeEl = document.getElementById('vibe');
+
+// Game States: START, INTRO_CUTSCENE, PLAYING, MILESTONE_CUTSCENE, GAMEOVER_CUTSCENE, GAMEOVER
+let gameState = 'START';
+let score = 0;
+let dodged = 0;
+let frameCount = 0;
+let speedMultiplier = 1;
+let nextMilestone = 500;
+
+// Cinematic System State
+const cine = {
+  timer: 0,
+  step: 0,
+  letterbox: 0,      // 0 to 55px black bars
+  targetLetterbox: 0,
+  camZoom: 1,
+  targetZoom: 1,
+  camX: 300,
+  camY: 200,
+  shake: 0,
+  flash: 0,
+  dialogue: '',
+  speaker: '',
+  propX: -100,
+  propY: 250
+};
+
+const keys = {};
+window.addEventListener('keydown', (e) => {
+  keys[e.code] = true;
+
+  if (e.code === 'Space') {
+    if (gameState === 'START') {
+      startIntroCutscene();
+    } else if (gameState === 'INTRO_CUTSCENE') {
+      advanceIntroCutscene();
+    } else if (gameState === 'GAMEOVER') {
+      startIntroCutscene();
+    }
+  }
+  if (e.code === 'Escape' && gameState === 'INTRO_CUTSCENE') {
+    beginGameplay();
+  }
+});
+
+window.addEventListener('keyup', (e) => {
+  keys[e.code] = false;
+});
+
+const gobby = {
+  x: 270,
+  y: 235,
+  w: 60,
+  h: 65,
+  vx: 0,
+  vy: 0,
+  speed: 6,
+  jumpPower: -13,
+  gravity: 0.65,
+  grounded: true,
+  dancing: false,
+  danceTimer: 0,
+  facing: 1,
+  expression: 'smug' // smug, shocked, hype, defeated
+};
+
+let items = [];
+let particles = [];
+
+const ITEM_TYPES = [
+  { type: 'pb', label: '🥜', points: 50, good: true, name: 'Peanut Butter' },
+  { type: 'viral', label: '📱', points: 100, good: true, name: 'Viral Clip' },
+  { type: 'broom', label: '🧹', points: 0, good: false, name: 'Chores' },
+  { type: 'spray', label: '💦', points: 0, good: false, name: 'Water Spray' }
+];
+
+const INTRO_SCRIPT = [
+  {
+    speaker: 'NARRATOR',
+    text: 'It was a peaceful afternoon in the living room...',
+    zoom: 1.0,
+    expr: 'smug',
+    dance: false
+  },
+  {
+    speaker: 'THE OWNER',
+    text: '"Gobby! Stop loafing around and help sweep the floor!"',
+    zoom: 1.25,
+    expr: 'shocked',
+    dance: false
+  },
+  {
+    speaker: 'GOBBY',
+    text: '"Chores? Negative. I am an influencer. Yessirski."',
+    zoom: 1.45,
+    expr: 'hype',
+    dance: true
+  }
+];
+
+function startIntroCutscene() {
+  score = 0;
+  dodged = 0;
+  frameCount = 0;
+  speedMultiplier = 1;
+  nextMilestone = 500;
+  items = [];
+  particles = [];
+
+  gobby.x = 270;
+  gobby.y = 235;
+  gobby.vx = 0;
+  gobby.vy = 0;
+  gobby.facing = 1;
+
+  gameState = 'INTRO_CUTSCENE';
+  cine.step = 0;
+  cine.timer = 0;
+  cine.targetLetterbox = 52;
+  cine.propX = -60;
+  applyIntroStep(0);
+  updateHUD();
+}
+
+function applyIntroStep(stepIndex) {
+  const scene = INTRO_SCRIPT[stepIndex];
+  cine.timer = 0;
+  cine.speaker = scene.speaker;
+  cine.dialogue = scene.text;
+  cine.targetZoom = scene.zoom;
+  gobby.expression = scene.expr;
+  gobby.dancing = scene.dance;
+  if (stepIndex === 1) {
+    cine.shake = 12;
+    cine.propX = 120;
+  }
+  if (stepIndex === 2) {
+    cine.flash = 0.8;
+    gobby.vy = -9; // Dramatic hop
+  }
+}
+
+function advanceIntroCutscene() {
+  cine.step++;
+  if (cine.step >= INTRO_SCRIPT.length) {
+    beginGameplay();
+  } else {
+    applyIntroStep(cine.step);
+  }
+}
+
+function beginGameplay() {
+  gameState = 'PLAYING';
+  cine.targetLetterbox = 0;
+  cine.targetZoom = 1.0;
+  gobby.dancing = false;
+  gobby.expression = 'smug';
+}
+
+function triggerMilestoneCutscene(milestoneScore) {
+  gameState = 'MILESTONE_CUTSCENE';
+  cine.timer = 0;
+  cine.targetLetterbox = 45;
+  cine.targetZoom = 1.5;
+  cine.flash = 0.75;
+  cine.shake = 10;
+  gobby.dancing = true;
+  gobby.expression = 'hype';
+  cine.speaker = 'VIRAL ALERT!';
+  cine.dialogue = `${milestoneScore} CLOUT! Gobby is trending #1!`;
+  // Clear nearby hazards so player isn't unfairly hit after cutscene
+  items = items.filter(item => item.good);
+}
+
+function triggerGameOverCutscene(hazardEmoji) {
+  gameState = 'GAMEOVER_CUTSCENE';
+  cine.timer = 0;
+  cine.targetLetterbox = 55;
+  cine.targetZoom = 1.65;
+  cine.shake = 18;
+  cine.flash = 0.9;
+  gobby.dancing = false;
+  gobby.expression = 'defeated';
+  cine.speaker = 'TRAGEDY';
+  cine.dialogue = hazardEmoji === '🧹'
+    ? 'Gobby was forced to sweep the kitchen...'
+    : 'Direct hit with the water bottle! Vibes ruined.';
+}
+
+function updateHUD() {
+  scoreEl.textContent = score;
+  dodgedEl.textContent = dodged;
+  if (gameState.includes('CUTSCENE')) {
+    vibeEl.textContent = '🎬 CINEMATIC';
+    vibeEl.style.color = '#7aa2f7';
+  } else if (gobby.dancing) {
+    vibeEl.textContent = '🕺 HERO FUNK (2X CLOUT!)';
+    vibeEl.style.color = '#bb9af7';
+  } else {
+    vibeEl.textContent = 'Yessirski';
+    vibeEl.style.color = '#ff9e64';
+  }
+}
+
+function spawnParticle(x, y, text, color) {
+  particles.push({ x, y, text, color, life: 45, vy: -1.5 });
+}
+
+function spawnItem() {
+  const isGood = Math.random() < 0.58;
+  const pool = ITEM_TYPES.filter(i => i.good === isGood);
+  const template = pool[Math.floor(Math.random() * pool.length)];
+
+  items.push({
+    x: Math.random() * (canvas.width - 40) + 20,
+    y: -30,
+    radius: 18,
+    vy: (2.8 + Math.random() * 2) * speedMultiplier,
+    ...template
+  });
+}
+
+function updateCinematics() {
+  // Smooth letterbox & camera zoom interpolation
+  cine.letterbox += (cine.targetLetterbox - cine.letterbox) * 0.14;
+  cine.camZoom += (cine.targetZoom - cine.camZoom) * 0.1;
+
+  // Focus camera on Gobby when zoomed in
+  const targetCamX = cine.targetZoom > 1.05 ? gobby.x + gobby.w / 2 : 300;
+  const targetCamY = cine.targetZoom > 1.05 ? gobby.y + gobby.h / 2 - 15 : 200;
+  cine.camX += (targetCamX - cine.camX) * 0.1;
+  cine.camY += (targetCamY - cine.camY) * 0.1;
+
+  if (cine.shake > 0) cine.shake *= 0.85;
+  if (cine.flash > 0) cine.flash = Math.max(0, cine.flash - 0.04);
+
+  if (gobby.dancing) gobby.danceTimer++;
+
+  // Apply gravity in cutscenes too (for hops)
+  const floorY = 300 - gobby.h;
+  if (gobby.y < floorY) {
+    gobby.vy += gobby.gravity;
+    gobby.y += gobby.vy;
+  } else {
+    gobby.y = floorY;
+    gobby.vy = 0;
+  }
+
+  if (gameState === 'INTRO_CUTSCENE') {
+    cine.timer++;
+    // Auto-advance after 3.5 seconds if player doesn't press Space
+    if (cine.timer > 210) {
+      advanceIntroCutscene();
+    }
+  } else if (gameState === 'MILESTONE_CUTSCENE') {
+    cine.timer++;
+    if (cine.timer > 110) {
+      beginGameplay();
+    }
+  } else if (gameState === 'GAMEOVER_CUTSCENE') {
+    cine.timer++;
+    if (cine.timer > 140) {
+      cine.targetZoom = 1.0;
+      gameState = 'GAMEOVER';
+    }
+  }
+}
+
+function update() {
+  updateCinematics();
+  updateHUD();
+
+  if (gameState !== 'PLAYING') return;
+
+  frameCount++;
+  speedMultiplier = 1 + Math.floor(score / 500) * 0.12;
+
+  // Movement
+  if (keys['ArrowLeft'] || keys['KeyA']) {
+    gobby.vx = -gobby.speed;
+    gobby.facing = -1;
+  } else if (keys['ArrowRight'] || keys['KeyD']) {
+    gobby.vx = gobby.speed;
+    gobby.facing = 1;
+  } else {
+    gobby.vx *= 0.8;
+  }
+
+  // Jump
+  if ((keys['ArrowUp'] || keys['KeyW']) && gobby.grounded) {
+    gobby.vy = gobby.jumpPower;
+    gobby.grounded = false;
+  }
+
+  // Hero Funk Dance
+  if (keys['Space']) {
+    gobby.dancing = true;
+    gobby.expression = 'hype';
+    gobby.vx *= 0.55;
+  } else {
+    gobby.dancing = false;
+    gobby.danceTimer = 0;
+    gobby.expression = 'smug';
+  }
+
+  gobby.x += gobby.vx;
+  gobby.y += gobby.vy;
+
+  // Ground Collision
+  const floorY = 300 - gobby.h;
+  if (gobby.y < floorY) {
+    gobby.vy += gobby.gravity;
+    gobby.grounded = false;
+  } else {
+    gobby.y = floorY;
+    gobby.vy = 0;
+    gobby.grounded = true;
+  }
+
+  // Wall bounds
+  if (gobby.x < 10) gobby.x = 10;
+  if (gobby.x + gobby.w > canvas.width - 10) gobby.x = canvas.width - 10 - gobby.w;
+
+  // Spawn items
+  const spawnRate = Math.max(24, Math.floor(55 / speedMultiplier));
+if (frameCount % spawnRate === 0) {
+spawnItem();
+}
+// Update items
+for (let i = items.length - 1; i >= 0; i--) {
+const item = items[i];
+item.y += item.vy;
+const closestX = Math.max(gobby.x, Math.min(item.x, gobby.x + gobby.w));
+const closestY = Math.max(gobby.y, Math.min(item.y, gobby.y + gobby.h));
+const dx = item.x - closestX;
+const dy = item.y - closestY;
+if (dx * dx + dy * dy < item.radius * item.radius) {
+if (item.good) {
+const gained = gobby.dancing ? item.points * 2 : item.points;
+score += gained;
+spawnParticle(gobby.x + 20, gobby.y - 10, +${gained} Yessirski!, '#2ac3de');
+items.splice(i, 1);
+// Trigger Milestone Cinematic every 500 clout
+if (score >= nextMilestone) {
+const reached = nextMilestone;
+nextMilestone += 500;
+triggerMilestoneCutscene(reached);
+return;
+}
+} else {
+triggerGameOverCutscene(item.label);
+return;
+}
+continue;
+}
+if (item.y > canvas.height + 20) {
+if (!item.good) {
+dodged++;
+score += 10;
+}
+items.splice(i, 1);
+}
+}
+// Floating text particles
+for (let i = particles.length - 1; i >= 0; i--) {
+particles[i].y += particles[i].vy;
+particles[i].life--;
+if (particles[i].life <= 0) particles.splice(i, 1);
+}
+}
+function drawGobby() {
+ctx.save();
+const cx = gobby.x + gobby.w / 2;
+const cy = gobby.y + gobby.h / 2;
+ctx.translate(cx, cy);
+if (gobby.dancing) {
+const tilt = Math.sin(gobby.danceTimer * 0.35) * 0.24;
+const bounce = Math.abs(Math.sin(gobby.danceTimer * 0.35)) * -7;
+ctx.rotate(tilt);
+ctx.translate(0, bounce);
+}
+// Fluffy tail
+ctx.fillStyle = '#f8f9fa';
+ctx.beginPath();
+ctx.arc(-26 * gobby.facing, 12, 11, 0, Math.PI * 2);
+ctx.fill();
+// Chubby white body
+ctx.fillStyle = '#ffffff';
+ctx.beginPath();
+ctx.ellipse(0, 8, 28, 25, 0, 0, Math.PI * 2);
+ctx.fill();
+ctx.strokeStyle = '#d8dee9';
+ctx.lineWidth = 2;
+ctx.stroke();
+// Tall bunny-cat ears
+ctx.fillStyle = '#ffffff';
+ctx.beginPath();
+ctx.ellipse(-11, -26, 7, 17, -0.1, 0, Math.PI * 2);
+ctx.ellipse(11, -26, 7, 17, 0.1, 0, Math.PI * 2);
+ctx.fill();
+ctx.stroke();
+// Inner pink ears
+ctx.fillStyle = '#ffb4a2';
+ctx.beginPath();
+ctx.ellipse(-11, -26, 3.5, 11, -0.1, 0, Math.PI * 2);
+ctx.ellipse(11, -26, 3.5, 11, 0.1, 0, Math.PI * 2);
+ctx.fill();
+// Facial Expressions
+const lookOffset = gobby.facing * 4;
+ctx.fillStyle = '#1a1b26';
+ctx.strokeStyle = '#1a1b26';
+ctx.lineWidth = 2;
+if (gobby.expression === 'shocked') {
+// Wide eyes
+ctx.beginPath();
+ctx.arc(-9 + lookOffset, -2, 5, 0, Math.PI * 2);
+ctx.arc(9 + lookOffset, -2, 5, 0, Math.PI * 2);
+ctx.fill();
+ctx.fillStyle = '#ffffff';
+ctx.beginPath();
+ctx.arc(-10 + lookOffset, -3, 1.8, 0, Math.PI * 2);
+ctx.arc(8 + lookOffset, -3, 1.8, 0, Math.PI * 2);
+ctx.fill();
+} else if (gobby.expression === 'defeated') {
+// X_X eyes
+ctx.beginPath();
+ctx.moveTo(-12 + lookOffset, -5); ctx.lineTo(-6 + lookOffset, 1);
+ctx.moveTo(-6 + lookOffset, -5);  ctx.lineTo(-12 + lookOffset, 1);
+ctx.moveTo(6 + lookOffset, -5);   ctx.lineTo(12 + lookOffset, 1);
+ctx.moveTo(12 + lookOffset, -5);  ctx.lineTo(6 + lookOffset, 1);
+ctx.stroke();
+} else {
+// Smug / Hype eyes
+ctx.beginPath();
+ctx.arc(-9 + lookOffset, -2, 3.5, 0, Math.PI * 2);
+ctx.arc(9 + lookOffset, -2, 3.5, 0, Math.PI * 2);
+ctx.fill();
+ctx.beginPath();
+ctx.moveTo(-14 + lookOffset, -4);
+ctx.lineTo(-4 + lookOffset, -3);
+ctx.moveTo(4 + lookOffset, -3);
+ctx.lineTo(14 + lookOffset, -4);
+ctx.stroke();
+}
+// Sunglasses when hype/dancing!
+if (gobby.expression === 'hype') {
+ctx.fillStyle = '#1a1b26';
+ctx.fillRect(-16 + lookOffset, -6, 13, 7);
+ctx.fillRect(3 + lookOffset, -6, 13, 7);
+ctx.fillRect(-3 + lookOffset, -5, 6, 2);
+}
+// Little pink nose & mouth
+ctx.fillStyle = '#ff8fab';
+ctx.beginPath();
+ctx.arc(lookOffset, 4, 3, 0, Math.PI * 2);
+ctx.fill();
+ctx.strokeStyle = '#4c566a';
+ctx.beginPath();
+if (gobby.expression === 'shocked' || gobby.expression === 'defeated') {
+ctx.arc(lookOffset, 10, 4, 0, Math.PI * 2);
+} else {
+ctx.arc(lookOffset - 3, 7, 3, 0, Math.PI);
+ctx.arc(lookOffset + 3, 7, 3, 0, Math.PI);
+}
+ctx.stroke();
+// Paws
+ctx.fillStyle = '#ffffff';
+ctx.beginPath();
+ctx.arc(-14, 29, 7, 0, Math.PI * 2);
+ctx.arc(14, 29, 7, 0, Math.PI * 2);
+ctx.fill();
+ctx.stroke();
+ctx.restore();
+}
+function drawCinematicOverlays() {
+// Flash effect
+if (cine.flash > 0) {
+ctx.fillStyle = rgba(255, 255, 255, ${cine.flash});
+ctx.fillRect(0, 0, canvas.width, canvas.height);
+}
+// Letterbox bars
+if (cine.letterbox > 0.5) {
+ctx.fillStyle = '#0f1017';
+ctx.fillRect(0, 0, canvas.width, cine.letterbox);
+ctx.fillRect(0, canvas.height - cine.letterbox, canvas.width, cine.letterbox);
+}
+// Subtitle / Dialogue Box during cutscenes
+if (gameState.includes('CUTSCENE')) {
+const visibleChars = Math.min(cine.dialogue.length, Math.floor(cine.timer * 1.4));
+const typedText = cine.dialogue.slice(0, visibleChars);
+ctx.fillStyle = 'rgba(15, 16, 23, 0.92)';
+ctx.strokeStyle = '#7aa2f7';
+ctx.lineWidth = 2;
+ctx.fillRect(35, 315, 530, 72);
+ctx.strokeRect(35, 315, 530, 72);
+ctx.textAlign = 'left';
+ctx.fillStyle = '#ff9e64';
+ctx.font = 'bold 13px sans-serif';
+ctx.fillText(cine.speaker, 50, 336);
+ctx.fillStyle = '#ffffff';
+ctx.font = '15px sans-serif';
+ctx.fillText(typedText, 50, 360);
+if (gameState === 'INTRO_CUTSCENE') {
+ctx.textAlign = 'right';
+ctx.fillStyle = '#a9b1d6';
+ctx.font = '11px sans-serif';
+ctx.fillText('[SPACE] Next  |  [ESC] Skip', 552, 378);
+}
+}
+}
+function draw() {
+ctx.clearRect(0, 0, canvas.width, canvas.height);
+// Apply Cinematic Camera Transform (Zoom + Shake)
+ctx.save();
+const shakeX = (Math.random() - 0.5) * cine.shake;
+const shakeY = (Math.random() - 0.5) * cine.shake;
+ctx.translate(canvas.width / 2 + shakeX, canvas.height / 2 + shakeY);
+ctx.scale(cine.camZoom, cine.camZoom);
+ctx.translate(-cine.camX, -cine.camY);
+// Decorative background shelves
+ctx.fillStyle = '#8d6e63';
+ctx.fillRect(40, 120, 140, 12);
+ctx.fillRect(420, 90, 140, 12);
+// Intro Cutscene: Incoming menacing broom!
+if (gameState === 'INTRO_CUTSCENE' && cine.step >= 1) {
+ctx.font = '48px serif';
+ctx.textAlign = 'center';
+ctx.fillText('🧹', cine.propX, 265);
+}
+drawGobby();
+// Falling items
+ctx.font = '28px serif';
+ctx.textAlign = 'center';
+ctx.textBaseline = 'middle';
+for (const item of items) {
+ctx.fillText(item.label, item.x, item.y);
+}
+// Floating text
+ctx.font = 'bold 16px sans-serif';
+for (const p of particles) {
+ctx.fillStyle = p.color;
+ctx.fillText(p.text, p.x, p.y);
+}
+ctx.restore();
+// Draw Cinemascope bars & subtitles over everything
+drawCinematicOverlays();
+// Menu Overlays
+ctx.textAlign = 'center';
+if (gameState === 'START') {
+ctx.fillStyle = 'rgba(26, 27, 38, 0.82)';
+ctx.fillRect(0, 0, canvas.width, canvas.height);
+ctx.fillStyle = '#ffffff';
+ctx.font = 'bold 28px sans-serif';
+ctx.fillText("GOBBY'S PEANUT BUTTER CHAOS", canvas.width / 2, 135);
+ctx.font = '15px sans-serif';
+ctx.fillStyle = '#a9b1d6';
+ctx.fillText('Collect 🥜 Peanut Butter & 📱 Viral Clips.', canvas.width / 2, 180);
+ctx.fillText('Dodge 🧹 Chores & 💦 Water Sprays!', canvas.width / 2, 205);
+ctx.fillText('Hold SPACE to hit the Hero Funk for 2X Clout.', canvas.width / 2, 230);
+ctx.fillStyle = '#ff9e64';
+ctx.font = 'bold 20px sans-serif';
+ctx.fillText('Press SPACE to Watch Intro & Start', canvas.width / 2, 290);
+} else if (gameState === 'GAMEOVER') {
+ctx.fillStyle = 'rgba(26, 27, 38, 0.85)';
+ctx.fillRect(0, 0, canvas.width, canvas.height);
+ctx.fillStyle = '#f7768e';
+ctx.font = 'bold 34px sans-serif';
+ctx.fillText('CAUGHT DOING CHORES!', canvas.width / 2, 145);
+ctx.fillStyle = '#ffffff';
+ctx.font = '20px sans-serif';
+ctx.fillText(Final Clout: ${score}, canvas.width / 2, 195);
+ctx.fillStyle = '#9ece6a';
+ctx.font = 'bold 20px sans-serif';
+ctx.fillText('Press SPACE to Goob Again', canvas.width / 2, 255);
+}
+}
+function loop() {
+update();
+draw();
+requestAnimationFrame(loop);
+}
+loop();
