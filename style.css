@@ -17,6 +17,38 @@ body {
     radial-gradient(circle at 12% 12%, rgba(255, 219, 181, .75), transparent 24rem),
     radial-gradient(circle at 88% 86%, rgba(249, 191, 180, .55), transparent 22rem),
     #fff4e8;
+  transition: background .25s ease;
+}
+
+body[data-wallpaper="monogram"] {
+  background-color: #ffe0ee;
+  background-image: url("./gobby.svg"), radial-gradient(circle at 20% 30%, #fff4b8 0 8%, transparent 9%), linear-gradient(135deg, #ffc8dc, #ffe9b7);
+  background-size: 76px 76px, 190px 190px, cover;
+  background-repeat: repeat, repeat, no-repeat;
+}
+
+body[data-wallpaper="cyber-grid"] {
+  background-color: #11152f;
+  background-image: linear-gradient(rgba(50, 237, 255, .32) 1px, transparent 1px), linear-gradient(90deg, rgba(50, 237, 255, .32) 1px, transparent 1px), radial-gradient(circle at 50% 50%, #18386d, #101124 72%);
+  background-size: 34px 34px, 34px 34px, cover;
+}
+
+body[data-wallpaper="comic"] {
+  background-color: #f7d648;
+  background-image: radial-gradient(circle, #252344 1.5px, transparent 2px), linear-gradient(135deg, #ff6d74 0 25%, #f7d648 25% 50%, #63dbe1 50% 75%, #ff8ad1 75%);
+  background-size: 14px 14px, 180px 180px;
+}
+
+body[data-wallpaper="nebula"] {
+  background-color: #161342;
+  background-image: radial-gradient(ellipse at 18% 22%, rgba(118, 85, 227, .8), transparent 38%), radial-gradient(ellipse at 80% 75%, rgba(38, 129, 219, .7), transparent 40%), radial-gradient(circle, #fff 1px, transparent 1.8px);
+  background-size: auto, auto, 42px 42px;
+}
+
+body[data-wallpaper="gold-vault"] {
+  background-color: #a76c06;
+  background-image: linear-gradient(90deg, transparent 49%, rgba(107, 62, 0, .35) 50%, transparent 51%), linear-gradient(0deg, transparent 49%, rgba(107, 62, 0, .35) 50%, transparent 51%), linear-gradient(135deg, #fff0a0, #d89c14 48%, #f8d85c);
+  background-size: 88px 50px, 88px 50px, cover;
 }
 
 button { font: inherit; }
@@ -31,10 +63,11 @@ button { font: inherit; }
 }
 
 .topbar {
-  height: 70px;
+  min-height: 70px;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
   padding: 10px 18px 10px 12px;
   border-bottom: 1px solid #f2e5d9;
   color: #694238;
@@ -54,6 +87,7 @@ button { font: inherit; }
   overflow: hidden;
   border-radius: 15px;
   background: #ffe0c8;
+  flex: 0 0 auto;
 }
 
 .brand-mark img {
@@ -62,6 +96,41 @@ button { font: inherit; }
   object-fit: cover;
   transform: scale(1.18);
 }
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.wallet-badge {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 9px 11px;
+  border: 1px solid #f0d9a2;
+  border-radius: 999px;
+  background: #fff4cc;
+  color: #805c16;
+  white-space: nowrap;
+  font-size: 12px;
+}
+
+.wallet-badge strong { font-size: 15px; }
+
+.nav-button {
+  padding: 9px 12px;
+  border: 1px solid #ead7c7;
+  border-radius: 999px;
+  background: #fff7ef;
+  color: #694238;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.nav-button:hover, .wallpaper-choice:hover { border-color: #df9c7d; }
 
 .icon-button {
   width: 42px;
@@ -72,6 +141,7 @@ button { font: inherit; }
   color: #694238;
   cursor: pointer;
   font-weight: 900;
+  flex: 0 0 auto;
 }
 
 .icon-button[aria-pressed="true"] { color: #b89b8f; }
@@ -153,6 +223,8 @@ canvas {
 
 .overlay-card {
   width: min(390px, 92%);
+  max-height: 100%;
+  overflow-y: auto;
   padding: 24px 28px 22px;
   border: 2px solid rgba(255, 255, 255, .8);
   border-radius: 26px;
@@ -196,16 +268,14 @@ h1, h2 {
 }
 
 h1 { font-size: 48px; }
-h2 { font-size: 42px; }
+h2 { font-size: 34px; }
 
 .overlay-card > p:not(.eyebrow):not(.controls):not(.final-score) {
   margin: 12px 0;
   color: #80665b;
 }
 
-.overlay-card > p:not(.eyebrow):not(.controls) {
-  line-height: 1.5;
-}
+.overlay-card > p:not(.eyebrow):not(.controls) { line-height: 1.5; }
 
 .play-button {
   min-width: 180px;
@@ -271,11 +341,141 @@ kbd {
   user-select: none;
 }
 
+.feature-overlay {
+  position: absolute;
+  z-index: 8;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  overflow-y: auto;
+  background: rgba(25, 28, 39, .58);
+  backdrop-filter: blur(6px);
+}
+
+.feature-overlay.hidden { display: none; }
+
+.feature-panel {
+  position: relative;
+  width: min(820px, 100%);
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 26px;
+  border: 2px solid rgba(255, 255, 255, .9);
+  border-radius: 24px;
+  background: #fffdf9;
+  box-shadow: 0 22px 60px rgba(31, 24, 21, .3);
+}
+
+.feature-panel[hidden] { display: none; }
+.feature-panel h2 { margin-bottom: 8px; }
+.panel-intro { margin: 0 0 18px; color: #80665b; }
+
+.close-button {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  width: 38px;
+  height: 38px;
+  border: 1px solid #ead7c7;
+  border-radius: 50%;
+  background: #fff7ef;
+  color: #694238;
+  cursor: pointer;
+  font-size: 25px;
+  line-height: 1;
+}
+
+.shop-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.skin-card {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px 12px;
+  padding: 10px;
+  border: 1px solid #f0e2d7;
+  border-radius: 16px;
+  background: #fffaf5;
+}
+
+.skin-card.is-equipped { border-color: #93b979; background: #f3f8e9; }
+
+.skin-preview {
+  grid-row: span 2;
+  width: 58px;
+  height: 58px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 18px;
+  background: var(--skin-color);
+}
+
+.skin-preview img { width: 100%; height: 100%; object-fit: cover; }
+.skin-details h3 { margin: 0; color: #4c3028; font-size: 14px; }
+.skin-details p { margin: 4px 0 0; color: #80665b; font-size: 12px; font-weight: 800; }
+
+.shop-action {
+  justify-self: start;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: #f27b57;
+  color: white;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 900;
+}
+
+.shop-action:disabled { background: #82a76a; cursor: default; }
+
+.wallpaper-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.wallpaper-choice {
+  min-width: 0;
+  padding: 8px;
+  border: 2px solid #f0e2d7;
+  border-radius: 16px;
+  background: #fffaf5;
+  color: #4c3028;
+  cursor: pointer;
+  text-align: left;
+}
+
+.wallpaper-choice.is-selected { border-color: #f27b57; box-shadow: 0 0 0 2px rgba(242, 123, 87, .14); }
+.wallpaper-swatch { display: block; height: 76px; margin-bottom: 8px; border-radius: 10px; }
+.wallpaper-name, .wallpaper-description { display: block; }
+.wallpaper-name { font-size: 12px; font-weight: 900; }
+.wallpaper-description { margin-top: 3px; color: #80665b; font-size: 10px; }
+
+.wallpaper-garden .wallpaper-swatch { background: linear-gradient(145deg, #cce5a4, #91b36d); }
+.wallpaper-monogram .wallpaper-swatch { background: url("./gobby.svg") 4px 4px / 36px 36px repeat, linear-gradient(135deg, #ffc8dc, #ffe9b7); }
+.wallpaper-cyber-grid .wallpaper-swatch { background: linear-gradient(rgba(50, 237, 255, .35) 1px, transparent 1px), linear-gradient(90deg, rgba(50, 237, 255, .35) 1px, transparent 1px), #11152f; background-size: 18px 18px; }
+.wallpaper-comic .wallpaper-swatch { background: radial-gradient(circle, #262344 1px, transparent 2px), linear-gradient(135deg, #ff6d74 0 25%, #f7d648 25% 50%, #63dbe1 50%); background-size: 9px 9px, 100% 100%; }
+.wallpaper-nebula .wallpaper-swatch { background: radial-gradient(ellipse at 20% 30%, #9774ee, transparent 45%), radial-gradient(ellipse at 80% 70%, #348fd1, transparent 45%), #161342; }
+.wallpaper-gold-vault .wallpaper-swatch { background: linear-gradient(90deg, transparent 49%, rgba(107, 62, 0, .35) 50%, transparent 51%), linear-gradient(0deg, transparent 49%, rgba(107, 62, 0, .35) 50%, transparent 51%), linear-gradient(135deg, #fff0a0, #d89c14); background-size: 44px 25px, 44px 25px, 100% 100%; }
+
 @media (max-width: 700px) {
   body { padding: 0; place-items: start center; }
   .game-shell { min-height: 100vh; border: 0; border-radius: 0; }
-  .topbar { height: 58px; }
-  .brand-mark { width: 40px; height: 40px; }
+  .topbar { min-height: 58px; padding: 8px; }
+  .brand { gap: 6px; font-size: 12px; }
+  .brand-mark { width: 38px; height: 38px; }
+  .topbar-actions { gap: 5px; }
+  .wallet-badge { gap: 2px; padding: 7px; font-size: 10px; }
+  .wallet-badge strong { font-size: 12px; }
+  .nav-button { padding: 8px; font-size: 11px; }
+  .icon-button { width: 36px; height: 36px; }
   .game-area { aspect-ratio: auto; height: calc(100vh - 180px); min-height: 390px; }
   .touch-controls { display: flex; }
   .hud { top: 10px; left: 10px; right: 10px; }
@@ -284,6 +484,20 @@ kbd {
   .lives-card strong { letter-spacing: 1px; }
   .overlay-card { padding: 20px 18px 18px; }
   h1 { font-size: 40px; }
-  h2 { font-size: 36px; }
+  h2 { font-size: 30px; }
   .mascot { width: 78px; height: 78px; margin-top: -58px; }
+  .feature-overlay { padding: 8px; }
+  .feature-panel { padding: 22px 14px 16px; border-radius: 18px; }
+  .shop-grid { grid-template-columns: 1fr; gap: 7px; }
+  .skin-card { grid-template-columns: 48px minmax(0, 1fr); gap: 6px 9px; padding: 8px; }
+  .skin-preview { width: 48px; height: 48px; }
+  .wallpaper-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .wallpaper-swatch { height: 58px; }
+}
+
+@media (max-width: 410px) {
+  .brand > span:last-child { max-width: 86px; }
+  .wallet-badge > span:last-child { display: none; }
+  .nav-button { padding: 7px 6px; font-size: 10px; }
+  .topbar-actions { gap: 4px; }
 }
