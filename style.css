@@ -17,11 +17,19 @@ header {
   justify-content: space-between;
   align-items: center;
   border-bottom: 2px solid #303c50;
+  position: sticky;
+  top: 0;
+  z-index: 10;
 }
 
 h1 {
   font-size: 21px;
   margin: 0;
+}
+
+nav {
+  display: flex;
+  gap: 10px;
 }
 
 button {
@@ -37,23 +45,78 @@ button:hover {
   background: #3b5272;
 }
 
-main {
-  display: grid;
-  grid-template-columns: 1fr 260px;
-  gap: 20px;
-  padding: 22px;
+.primary {
+  background: #2878e5;
+  border: none;
+  font-weight: bold;
 }
 
-.workshop {
+.primary:hover {
+  background: #438ff5;
+}
+
+.page {
+  padding: 30px;
+  min-height: calc(100vh - 65px);
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* HOME */
+
+.welcome {
+  max-width: 800px;
+  margin: 100px auto;
+  text-align: center;
   background: #1a2230;
-  border-radius: 12px;
-  padding: 20px;
-  min-height: 500px;
+  padding: 50px 25px;
+  border-radius: 15px;
 }
 
-h2 {
-  font-size: 18px;
-  margin-top: 0;
+.welcome h2 {
+  font-size: 30px;
+}
+
+.welcome p {
+  color: #a9bad0;
+  margin-bottom: 25px;
+}
+
+/* OBJECTIVES */
+
+.objective-card {
+  background: #1a2230;
+  border: 1px solid #36465d;
+  border-radius: 12px;
+  padding: 22px;
+  max-width: 650px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+}
+
+.objective-card p {
+  color: #9baec4;
+  font-size: 14px;
+}
+
+/* WORKSHOP */
+
+.repair-layout {
+  display: grid;
+  grid-template-columns: 1fr 270px;
+  gap: 20px;
+  margin-top: 20px;
+}
+
+.workbench,
+.inventory {
+  background: #1a2230;
+  padding: 20px;
+  border-radius: 12px;
 }
 
 .computer {
@@ -61,8 +124,7 @@ h2 {
   border: 2px solid #46556b;
   border-radius: 12px;
   padding: 20px;
-  max-width: 600px;
-  margin: auto;
+  max-width: 650px;
 }
 
 .screen {
@@ -75,7 +137,8 @@ h2 {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #59677b;
+  text-align: center;
+  color: #8190a3;
   font-weight: bold;
   transition: .5s;
 }
@@ -84,10 +147,6 @@ h2 {
   background: #00ff65;
   color: #003d17;
   box-shadow: 0 0 35px #00ff65;
-}
-
-.screen span {
-  text-align: center;
 }
 
 .parts-installed {
@@ -100,11 +159,16 @@ h2 {
   background: #202d3d;
   border: 1px dashed #58677a;
   border-radius: 8px;
-  min-height: 75px;
+  min-height: 100px;
   padding: 10px 5px;
   text-align: center;
   font-size: 12px;
   color: #9baec4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
 }
 
 .slot.filled {
@@ -113,53 +177,23 @@ h2 {
   color: #80ffbd;
 }
 
-.slot strong {
-  display: block;
-  margin-bottom: 6px;
+.slot svg {
+  width: 55px;
+  height: 42px;
 }
 
-.inventory {
-  background: #1a2230;
-  padding: 18px;
-  border-radius: 12px;
-  height: fit-content;
-}
-
-.item {
-  width: 100%;
-  margin: 6px 0;
-  text-align: left;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.message {
-  margin-top: 15px;
+#message {
   color: #a9bad0;
-  font-size: 13px;
-  line-height: 1.5;
-}
-
-.objective-box {
-  display: none;
-  background: #26364e;
-  border: 1px solid #7187a5;
-  border-radius: 10px;
-  padding: 15px;
-  margin-bottom: 15px;
-}
-
-.objective-box.show {
-  display: block;
+  margin-top: 20px;
 }
 
 .progress {
   height: 8px;
   background: #303b4b;
   border-radius: 10px;
-  margin-top: 12px;
+  margin-top: 20px;
   overflow: hidden;
+  max-width: 650px;
 }
 
 .bar {
@@ -169,14 +203,87 @@ h2 {
   transition: .3s;
 }
 
-@media (max-width: 650px) {
-  main {
+/* INVENTORY */
+
+.inventory {
+  height: fit-content;
+}
+
+.item {
+  width: 100%;
+  margin: 7px 0;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 70px;
+}
+
+.item svg {
+  width: 65px;
+  height: 45px;
+  flex-shrink: 0;
+}
+
+.item:disabled {
+  display: none;
+}
+
+/* LOADING */
+
+#loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.loading-content {
+  background: #1a2230;
+  padding: 45px;
+  border-radius: 15px;
+  min-width: 280px;
+}
+
+.spinner {
+  width: 55px;
+  height: 55px;
+  border: 5px solid #35465e;
+  border-top-color: #36d993;
+  border-radius: 50%;
+  margin: 0 auto 25px;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 750px) {
+  .repair-layout {
     grid-template-columns: 1fr;
-    padding: 12px;
+  }
+
+  .objective-card {
+    flex-direction: column;
+    align-items: flex-start;
   }
 
   .parts-installed {
     grid-template-columns: repeat(2, 1fr);
   }
+
+  .page {
+    padding: 15px;
+  }
+
+  header {
+    padding: 15px;
+  }
+
+  h1 {
+    font-size: 16px;
+  }
 }
-  
