@@ -11,6 +11,7 @@ let time = 0;
 let cinematicTime = 0;
 let gameTime = 0;
 let score = 0;
+let nutellaScore = 0;
 let distance = 0;
 let lives = 3;
 let won = false;
@@ -36,21 +37,32 @@ const hero = { x: 170, y: 520, vy: 0, grounded: true, run: 0 };
 const companion = { x: 220, y: 520, vy: 0, grounded: true, run: 0 };
 let obstacles = [];
 let echoes = [];
+let nutellaJars = [];
 
 function rand(a, b) { return a + Math.random() * (b - a); }
 
 function resetGame() {
   score = 0;
+  nutellaScore = 0;
   distance = 0;
   lives = 3;
   won = false;
   gameTime = 0;
   obstacles = [];
   echoes = [];
+  nutellaJars = [];
   hero.x = 170; hero.y = 520; hero.vy = 0; hero.grounded = true;
   companion.x = 220; companion.y = 520; companion.vy = 0; companion.grounded = true;
   for (let i = 0; i < 7; i++) {
     echoes.push({ x: 600 + i * 250 + rand(-40, 40), y: rand(390, 520), collected: false, pulse: rand(0, 6) });
+  }
+  for (let i = 0; i < 5; i++) {
+    nutellaJars.push({
+      x: 820 + i * 430 + rand(-60, 60),
+      y: rand(405, 500),
+      collected: false,
+      pulse: rand(0, 6)
+    });
   }
   for (let i = 0; i < 8; i++) {
     obstacles.push({ x: 760 + i * 340 + rand(-70, 100), w: rand(34, 58), h: rand(55, 110), hit: false });
@@ -141,6 +153,19 @@ function update(dt) {
         e.collected = true;
         score++;
         flash = .25;
+      }
+    }
+  }
+
+  for (const jar of nutellaJars) {
+    jar.pulse += dt * 3;
+    if (!jar.collected) {
+      const jarX = jar.x - worldX;
+      if (Math.hypot(hero.x - jarX, hero.y - jar.y) < 52) {
+        jar.collected = true;
+        nutellaScore++;
+        lives = Math.min(3, lives + 1);
+        flash = .45;
       }
     }
   }
@@ -289,6 +314,46 @@ function drawEcho(e) {
   ctx.restore();
 }
 
+function drawNutellaJar(jar) {
+  if (jar.collected) return;
+  const x = jar.x - distance;
+  if (x < -60 || x > W + 60) return;
+
+  ctx.save();
+  ctx.translate(x, jar.y);
+  const pulse = 1 + Math.sin(jar.pulse) * .1;
+  ctx.scale(pulse, pulse);
+
+  ctx.fillStyle = "rgba(223,199,123,.12)";
+  ctx.beginPath();
+  ctx.arc(0, 0, 38, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = "#20120d";
+  ctx.beginPath();
+  ctx.roundRect(-18, -28, 36, 56, 7);
+  ctx.fill();
+  ctx.fillStyle = "#4a2417";
+  ctx.beginPath();
+  ctx.roundRect(-15, -20, 30, 40, 5);
+  ctx.fill();
+  ctx.fillStyle = "#ece9dc";
+  ctx.fillRect(-15, -8, 30, 17);
+  ctx.fillStyle = "#d51224";
+  ctx.fillRect(-15, -6, 30, 13);
+  ctx.fillStyle = "#fff";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.font = "bold 7px Arial";
+  ctx.fillText("nutella", 0, 1);
+
+  ctx.fillStyle = "#111";
+  ctx.fillRect(-13, -34, 26, 8);
+  ctx.fillStyle = "#e9dfb7";
+  ctx.fillRect(-10, -32, 20, 2);
+  ctx.restore();
+}
+
 function drawObstacle(o) {
   const x = o.x - distance;
   if (x < -100 || x > W + 100) return;
@@ -348,6 +413,7 @@ function drawGame() {
   drawSky();
   drawGround();
   echoes.forEach(drawEcho);
+  nutellaJars.forEach(drawNutellaJar);
   obstacles.forEach(drawObstacle);
   drawPerson(hero, "#7b5a43", false);
   drawPerson(companion, "#5d5362", true);
@@ -373,6 +439,7 @@ function drawGame() {
   ctx.fillText(String(score).padStart(2, "0"), 58, 91);
   ctx.fillStyle = "#dfc77b";
   ctx.font = "12px Arial";
+  ctx.fillText("NUTELLA " + String(nutellaScore).padStart(2, "0"), 138, 64);
   ctx.fillText("×  " + "◆".repeat(Math.max(0, lives)), 180, 88);
 
   ctx.fillStyle = "rgba(223,199,123,.8)";
@@ -407,7 +474,7 @@ function drawEnd() {
   ctx.fillText(won ? "We found the light." : "Try once more.", W / 2, 340);
   ctx.fillStyle = "rgba(247,244,235,.7)";
   ctx.font = "16px Georgia";
-  ctx.fillText(`${score} memories carried beyond`, W / 2, 390);
+  ctx.fillText(`${score} memories · ${nutellaScore} Nutella jars collected`, W / 2, 390);
   ctx.fillStyle = "#dfc77b";
   ctx.font = "11px Arial";
   ctx.fillText("PRESS ENTER TO WALK AGAIN", W / 2, 460);
