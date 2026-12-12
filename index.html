@@ -9,16 +9,25 @@
     <title>Gobby's Garden Dash</title>
     <link rel="stylesheet" href="./style.css">
   </head>
-  <body>
+  <body data-wallpaper="garden">
     <main class="game-shell">
       <header class="topbar">
         <div class="brand">
           <span class="brand-mark" aria-hidden="true"><img src="./gobby.svg" alt=""></span>
           <span>Gobby's Garden Dash</span>
         </div>
-        <button class="icon-button" id="soundButton" type="button" aria-label="Mute sound" title="Mute sound">
-          <span id="soundIcon" aria-hidden="true">♪</span>
-        </button>
+        <div class="topbar-actions">
+          <div class="wallet-badge" aria-label="Available points">
+            <span aria-hidden="true">✦</span>
+            <strong id="pointsValue">0</strong>
+            <span>points</span>
+          </div>
+          <button class="nav-button" id="shopButton" type="button">Pet shop</button>
+          <button class="nav-button" id="settingsButton" type="button">Settings</button>
+          <button class="icon-button" id="soundButton" type="button" aria-label="Mute sound" title="Mute sound">
+            <span id="soundIcon" aria-hidden="true">♪</span>
+          </button>
+        </div>
       </header>
 
       <section class="game-area" aria-label="Gobby's Garden Dash game">
@@ -54,10 +63,28 @@
           <div class="overlay-card">
             <p class="eyebrow" id="endEyebrow">Nice collecting!</p>
             <h2 id="endTitle">Gobby is proud</h2>
-            <p class="final-score"><span id="finalScore">0</span> points</p>
+            <p class="final-score"><span id="finalScore">0</span> points earned</p>
             <p id="bestScore">Best: 0</p>
+            <p id="pointsEarned">Your bank: 0 points</p>
             <button class="play-button" id="againButton" type="button">Play again <span aria-hidden="true">↻</span></button>
           </div>
+        </div>
+
+        <div class="feature-overlay hidden" id="featureOverlay">
+          <section class="feature-panel" id="shopPanel" role="dialog" aria-modal="true" aria-labelledby="shopTitle" hidden>
+            <button class="close-button" type="button" data-close-panel aria-label="Close pet shop">×</button>
+            <p class="eyebrow">Spend your harvest</p>
+            <h2 id="shopTitle">Gobby's Pet Shop</h2>
+            <p class="panel-intro">Collect points in a run, then pick a look. Better skins bring better luck!</p>
+            <div class="shop-grid" id="shopGrid"></div>
+          </section>
+          <section class="feature-panel settings-panel" id="settingsPanel" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" hidden>
+            <button class="close-button" type="button" data-close-panel aria-label="Close settings">×</button>
+            <p class="eyebrow">Make it yours</p>
+            <h2 id="settingsTitle">Wallpapers</h2>
+            <p class="panel-intro">Choose a backdrop for your Gobby's Garden Dash page.</p>
+            <div class="wallpaper-grid" id="wallpaperGrid" role="group" aria-label="Choose a wallpaper"></div>
+          </section>
         </div>
       </section>
 

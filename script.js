@@ -3,20 +3,70 @@ const ctx = canvas.getContext("2d");
 const scoreValue = document.getElementById("scoreValue");
 const timeValue = document.getElementById("timeValue");
 const livesValue = document.getElementById("livesValue");
+const pointsValue = document.getElementById("pointsValue");
 const startOverlay = document.getElementById("startOverlay");
 const endOverlay = document.getElementById("endOverlay");
+const featureOverlay = document.getElementById("featureOverlay");
+const shopPanel = document.getElementById("shopPanel");
+const settingsPanel = document.getElementById("settingsPanel");
+const shopGrid = document.getElementById("shopGrid");
+const wallpaperGrid = document.getElementById("wallpaperGrid");
 const playButton = document.getElementById("playButton");
 const againButton = document.getElementById("againButton");
+const shopButton = document.getElementById("shopButton");
+const settingsButton = document.getElementById("settingsButton");
 const soundButton = document.getElementById("soundButton");
 const soundIcon = document.getElementById("soundIcon");
 const leftButton = document.getElementById("leftButton");
 const rightButton = document.getElementById("rightButton");
+const skinFilter = document.getElementById("gameCanvas");
+
+const skins = [
+  { id: "classic", name: "Classic Gobby", cost: 100, luck: 1.1, filter: "none", color: "#f3a47e" },
+  { id: "golden", name: "Golden Gobby", cost: 250, luck: 1.3, filter: "sepia(1) saturate(2.2) hue-rotate(350deg)", color: "#f4c542" },
+  { id: "rainbow", name: "Rainbow Gobby", cost: 600, luck: 1.6, filter: "hue-rotate(115deg) saturate(1.7)", color: "#bd6df2" },
+  { id: "ninja", name: "Ninja Gobby", cost: 1000, luck: 2, filter: "brightness(.68) saturate(.8)", color: "#343744" },
+  { id: "zombie", name: "Zombie Gobby", cost: 2000, luck: 2.5, filter: "hue-rotate(70deg) saturate(1.4)", color: "#80a85b" },
+  { id: "cyber", name: "Cyber Gobby", cost: 3000, luck: 3.1, filter: "hue-rotate(165deg) saturate(2)", color: "#46d8df" },
+  { id: "lava", name: "Lava Gobby", cost: 4000, luck: 3.8, filter: "hue-rotate(320deg) saturate(2.1)", color: "#ef6345" },
+  { id: "galaxy", name: "Galaxy Gobby", cost: 5000, luck: 4.6, filter: "hue-rotate(225deg) saturate(1.8)", color: "#7663e8" },
+  { id: "diamond", name: "Diamond Gobby", cost: 6000, luck: 5.5, filter: "saturate(.35) brightness(1.35)", color: "#8fe5ef" },
+  { id: "void", name: "Void God Gobby", cost: 7000, luck: 7, filter: "brightness(.62) saturate(1.6) hue-rotate(245deg)", color: "#593786" }
+];
+
+const wallpapers = [
+  { id: "garden", name: "Garden", description: "The original garden" },
+  { id: "monogram", name: "Gobby Monogram", description: "Pastel Gobby pattern" },
+  { id: "cyber-grid", name: "Neon Cyber Grid", description: "Holographic neon grid" },
+  { id: "comic", name: "Comic Strip Gobby", description: "Retro pop-art panels" },
+  { id: "nebula", name: "Cosmic Nebula", description: "Stars and galaxy swirls" },
+  { id: "gold-vault", name: "24K Gold Vault", description: "Golden brick pattern" }
+];
+
+const savedProgress = JSON.parse(localStorage.getItem("gobbyGardenProgress") || "{}");
+const ownedSkins = Array.isArray(savedProgress.ownedSkins)
+  ? savedProgress.ownedSkins.filter(id => skins.some(skin => skin.id === id))
+  : [];
+const savedSkinId = skins.some(skin => skin.id === savedProgress.skinId && ownedSkins.includes(skin.id))
+  ? savedProgress.skinId
+  : null;
+const savedWallpaperId = wallpapers.some(wallpaper => wallpaper.id === savedProgress.wallpaperId)
+  ? savedProgress.wallpaperId
+  : "garden";
+
+const progress = {
+  points: Number.isSafeInteger(savedProgress.points) && savedProgress.points >= 0 ? savedProgress.points : 0,
+  ownedSkins,
+  skinId: savedSkinId,
+  wallpaperId: savedWallpaperId
+};
 
 const gobby = new Image();
 gobby.src = "./gobby.svg";
 
 const state = {
   running: false,
+  pausedForPanel: false,
   score: 0,
   lives: 3,
   time: 45,
@@ -31,6 +81,23 @@ const state = {
 };
 
 let audioContext = null;
+
+function currentSkin() {
+  return skins.find(skin => skin.id === progress.skinId) || null;
+}
+
+function currentLuck() {
+  return currentSkin()?.luck || 1;
+}
+
+function saveProgress() {
+  localStorage.setItem("gobbyGardenProgress", JSON.stringify(progress));
+  pointsValue.textContent = progress.points.toLocaleString();
+}
+
+function applyWallpaper() {
+  document.body.dataset.wallpaper = progress.wallpaperId;
+}
 
 function beep(frequency, duration, volume = 0.05) {
   if (state.muted) return;
@@ -90,7 +157,8 @@ function updateHud() {
 
 function spawnItem() {
   const width = canvas.gameWidth;
-  const bad = Math.random() < 0.28 + Math.min(state.elapsed / 180, 0.15);
+  const baseBadChance = 0.28 + Math.min(state.elapsed / 180, 0.15);
+  const bad = Math.random() < baseBadChance / currentLuck();
   const size = bad ? 42 : 32;
   state.items.push({
     x: 40 + Math.random() * (width - 80),
@@ -261,13 +329,13 @@ function drawItem(item) {
 
 function draw() {
   drawBackground();
-
   state.items.forEach(drawItem);
 
   ctx.save();
   ctx.translate(state.player.x, state.player.y);
   const scale = state.player.width / 108;
   ctx.scale(scale, scale);
+  ctx.filter = currentSkin()?.filter || "none";
   ctx.drawImage(gobby, -54, -46, 108, 92);
   ctx.restore();
 
@@ -282,17 +350,101 @@ function draw() {
 }
 
 function endGame() {
+  if (!state.running) return;
   state.running = false;
   const best = Math.max(state.score, Number(localStorage.getItem("gobbyGardenBest") || 0));
   localStorage.setItem("gobbyGardenBest", best);
+  progress.points += state.score;
+  saveProgress();
   document.getElementById("finalScore").textContent = state.score;
   document.getElementById("bestScore").textContent = `Best: ${best}`;
+  document.getElementById("pointsEarned").textContent = `Your bank: ${progress.points.toLocaleString()} points`;
   document.getElementById("endEyebrow").textContent = state.score >= 100 ? "Amazing harvest!" : "Nice collecting!";
   document.getElementById("endTitle").textContent = state.score >= 100 ? "Gobby is delighted" : "Gobby is proud";
   endOverlay.classList.remove("hidden");
   beep(880, 0.16);
   setTimeout(() => beep(660, 0.18), 130);
 }
+
+function renderShop() {
+  const luck = currentLuck();
+  shopGrid.innerHTML = skins.map(skin => {
+    const owned = progress.ownedSkins.includes(skin.id);
+    const equipped = progress.skinId === skin.id;
+    const action = owned ? "equip" : "buy";
+    const label = equipped ? "Equipped" : owned ? "Equip" : `Buy · ${skin.cost.toLocaleString()} points`;
+    return `<article class="skin-card${equipped ? " is-equipped" : ""}">
+      <div class="skin-preview" style="--skin-color:${skin.color}"><img src="./gobby.svg" alt="" style="filter:${skin.filter}"></div>
+      <div class="skin-details"><h3>${skin.name}</h3><p>${skin.luck.toFixed(1)}× luck</p></div>
+      <button class="shop-action" type="button" data-action="${action}" data-skin="${skin.id}" ${equipped ? "disabled" : ""}>${label}</button>
+    </article>`;
+  }).join("");
+  shopPanel.querySelector(".panel-intro").textContent = `You have ${progress.points.toLocaleString()} points. Your current luck: ${luck.toFixed(1)}×.`;
+}
+
+function renderWallpapers() {
+  wallpaperGrid.innerHTML = wallpapers.map(wallpaper => {
+    const selected = progress.wallpaperId === wallpaper.id;
+    return `<button class="wallpaper-choice wallpaper-${wallpaper.id}${selected ? " is-selected" : ""}" type="button" data-wallpaper="${wallpaper.id}" aria-pressed="${selected}">
+      <span class="wallpaper-swatch" aria-hidden="true"></span>
+      <span class="wallpaper-name">${wallpaper.name}</span>
+      <span class="wallpaper-description">${wallpaper.description}</span>
+    </button>`;
+  }).join("");
+}
+
+function openPanel(panel) {
+  state.pausedForPanel = state.running;
+  if (state.running) state.running = false;
+  shopPanel.hidden = panel !== "shop";
+  settingsPanel.hidden = panel !== "settings";
+  featureOverlay.classList.remove("hidden");
+  if (panel === "shop") renderShop();
+  if (panel === "settings") renderWallpapers();
+  featureOverlay.querySelector("[role=\"dialog\"]:not([hidden]) .close-button").focus();
+}
+
+function closePanel() {
+  featureOverlay.classList.add("hidden");
+  if (state.pausedForPanel) {
+    state.running = true;
+    state.lastTime = performance.now();
+    state.pausedForPanel = false;
+    requestAnimationFrame(loop);
+  }
+}
+
+shopButton.addEventListener("click", () => openPanel("shop"));
+settingsButton.addEventListener("click", () => openPanel("settings"));
+featureOverlay.addEventListener("click", event => {
+  if (event.target === featureOverlay || event.target.closest("[data-close-panel]")) closePanel();
+});
+featureOverlay.addEventListener("keydown", event => {
+  if (event.key === "Escape") closePanel();
+});
+shopGrid.addEventListener("click", event => {
+  const button = event.target.closest("button[data-skin]");
+  if (!button || button.disabled) return;
+  const skin = skins.find(candidate => candidate.id === button.dataset.skin);
+  if (!skin) return;
+  if (button.dataset.action === "buy") {
+    if (progress.points < skin.cost) return;
+    progress.points -= skin.cost;
+    progress.ownedSkins.push(skin.id);
+  }
+  progress.skinId = skin.id;
+  saveProgress();
+  draw();
+  renderShop();
+});
+wallpaperGrid.addEventListener("click", event => {
+  const button = event.target.closest("button[data-wallpaper]");
+  if (!button) return;
+  progress.wallpaperId = button.dataset.wallpaper;
+  saveProgress();
+  applyWallpaper();
+  renderWallpapers();
+});
 
 window.addEventListener("resize", () => {
   resizeCanvas();
@@ -302,7 +454,7 @@ window.addEventListener("resize", () => {
 
 window.addEventListener("keydown", event => {
   if (["ArrowLeft", "ArrowRight", "KeyA", "KeyD", "Space"].includes(event.code)) event.preventDefault();
-  if (event.code === "Space" && !state.running) startGame();
+  if (event.code === "Space" && !state.running && startOverlay.classList.contains("hidden") && endOverlay.classList.contains("hidden") && featureOverlay.classList.contains("hidden")) startGame();
   state.keys[event.code] = true;
 });
 
@@ -332,5 +484,7 @@ soundButton.addEventListener("click", () => {
   if (!state.muted) beep(520, 0.1);
 });
 
+saveProgress();
+applyWallpaper();
 resizeCanvas();
 draw();
