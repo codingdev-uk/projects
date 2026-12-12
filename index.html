@@ -1,85 +1,247 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#10172a">
-  <title>County Quest</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%2310172a'/%3E%3Ctext x='32' y='44' font-size='38' text-anchor='middle'%3E🌍%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="style.css">
+  <title>UK County Quiz</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --correct: #22c55e;
+      --wrong: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      background-color: var(--card);
+      width: 100%;
+      max-width: 600px;
+      border-radius: 16px;
+      padding: 32px;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3);
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #334155;
+    }
+
+    .badge {
+      background: #334155;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: #334155;
+      border-radius: 4px;
+      margin-bottom: 24px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    h1 {
+      font-size: 1.75rem;
+      margin-bottom: 12px;
+    }
+
+    .question-text {
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin-bottom: 24px;
+      line-height: 1.4;
+    }
+
+    .options {
+      display: grid;
+      gap: 12px;
+    }
+
+    button.option-btn {
+      background: #334155;
+      color: var(--text);
+      border: 2px solid transparent;
+      padding: 16px;
+      border-radius: 10px;
+      font-size: 1rem;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-weight: 500;
+    }
+
+    button.option-btn:hover:not(:disabled) {
+      background: #475569;
+      transform: translateY(-1px);
+    }
+
+    button.option-btn.correct {
+      background: rgba(34, 197, 94, 0.2);
+      border-color: var(--correct);
+      color: #86efac;
+    }
+
+    button.option-btn.wrong {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: var(--wrong);
+      color: #fca5a5;
+    }
+
+    button.option-btn:disabled {
+      cursor: default;
+    }
+
+    .feedback {
+      margin-top: 20px;
+      min-height: 24px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 14px 28px;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 24px;
+      width: 100%;
+      transition: background 0.2s;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .results {
+      text-align: center;
+    }
+
+    .score-circle {
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      border: 6px solid var(--primary);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      margin: 24px auto;
+    }
+
+    .score-num {
+      font-size: 2.25rem;
+      font-weight: 800;
+    }
+  </style>
 </head>
 <body>
-  <main class="game-shell">
-    <header class="topbar">
-      <button class="brand" id="homeButton" aria-label="Return to home">
-        <span class="brand-globe">🌍</span>
-        <span>COUNTY QUEST</span>
-      </button>
-      <div class="score-pill"><span id="headerScore">0</span> pts</div>
-    </header>
 
-    <section class="screen active" id="welcomeScreen">
-      <div class="hero">
-        <div class="hero-copy">
-          <span class="eyebrow">THE COUNTIES ARE WAITING</span>
-          <h1>How well do you know England's counties?</h1>
-          <p>Travel through all 48 ceremonial counties, test your local knowledge, and become a county expert.</p>
-          <button class="primary-button" id="startButton">Start the journey <span>→</span></button>
-        </div>
-        <div class="globe-card" aria-hidden="true">
-          <div class="orbit orbit-one"></div>
-          <div class="orbit orbit-two"></div>
-          <div class="world">🌎</div>
-          <div class="pin pin-one">FR</div>
-          <div class="pin pin-two">JP</div>
-          <div class="pin pin-three">BR</div>
-        </div>
-      </div>
+<div class="container">
+  <!-- Start Screen -->
+  <div id="start-screen">
+    <h1>🇬🇧 UK County Quiz</h1>
+    <p style="color: var(--muted); line-height: 1.6; margin-bottom: 24px;">
+      Test your British geography knowledge! Identify counties from their county towns, famous landmarks, nicknames, and coastlines across England, Scotland, Wales, and Northern Ireland.
+    </p>
+    <div style="margin-bottom: 20px;">
+      <label style="display: block; margin-bottom: 8px; font-weight: 600;">Select Quiz Length:</label>
+      <select id="q-count" style="width: 100%; padding: 12px; border-radius: 8px; background: #334155; color: white; border: none; font-size: 1rem;">
+        <option value="10">Quick Game (10 Questions)</option>
+        <option value="20">Standard Game (20 Questions)</option>
+        <option value="30">Full Challenge (30 Questions)</option>
+      </select>
+    </div>
+    <button class="btn-primary" onclick="startQuiz()">Start Quiz</button>
+  </div>
 
-      <div class="stat-row">
-        <div>        <strong>48</strong><span>Counties</span></div>
-        <div><strong>4</strong><span>Choices each</span></div>
-        <div><strong>1</strong><span>World to explore</span></div>
-      </div>
-    </section>
+  <!-- Quiz Screen -->
+  <div id="quiz-screen" class="hidden">
+    <div class="header">
+      <span class="badge" id="q-tracker">Question 1/10</span>
+      <span class="badge" id="score-tracker">Score: 0</span>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+    <div class="question-text" id="question-text">Loading question...</div>
+    <div class="options" id="options-container"></div>
+    <div class="feedback" id="feedback"></div>
+    <button class="btn-primary hidden" id="next-btn" onclick="nextQuestion()">Next Question →</button>
+  </div>
 
-    <section class="screen" id="quizScreen">
-      <div class="quiz-layout">
-        <aside class="progress-panel">
-          <span class="progress-label">EXPEDITION</span>
-          <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
-          <strong id="questionNumber">01 / 48</strong>
-          <div class="route" aria-hidden="true">
-            <span class="route-line"></span>
-            <span class="route-dot active"></span>
-            <span class="route-dot"></span>
-            <span class="route-dot"></span>
-            <span class="route-dot"></span>
-            <span class="route-dot final">★</span>
-          </div>
-        </aside>
+  <!-- Result Screen -->
+  <div id="result-screen" class="results hidden">
+    <h1>Quiz Complete!</h1>
+    <div class="score-circle">
+      <span class="score-num" id="final-score">0/10</span>
+      <span style="font-size: 0.85rem; color: var(--muted);" id="final-pct">0%</span>
+    </div>
+    <p id="result-message" style="color: var(--muted); font-size: 1.1rem; margin-bottom: 12px;"></p>
+    <button class="btn-primary" onclick="resetQuiz()">Play Again</button>
+  </div>
+</div>
 
-        <div class="question-panel">
-          <div class="category" id="category">GEOGRAPHY</div>
-          <h2 id="questionText">Which country has the world's largest population?</h2>
-          <div class="answers" id="answers"></div>
-          <div class="feedback" id="feedback" aria-live="polite"></div>
-          <button class="next-button" id="nextButton" disabled>Next question <span>→</span></button>
-        </div>
-      </div>
-    </section>
-
-    <section class="screen" id="resultScreen">
-      <div class="result-card">
-        <div class="result-globe" id="resultGlobe">🌍</div>
-        <span class="eyebrow">EXPEDITION COMPLETE</span>
-        <h2 id="resultTitle">World Explorer</h2>
-        <p id="resultMessage">You know your way around England's counties.</p>
-        <div class="final-score"><strong id="finalScore">0</strong><span>/ 480 points</span></div>
-        <button class="primary-button" id="restartButton">Explore again <span>↻</span></button>
-      </div>
-    </section>
-  </main>
-  <script src="script.js"></script>
-</body>
-</html>
+<script>
+  const allQuestions = [
+    { q: "Which county is known as the 'Garden of England'?", options: ["Kent", "Sussex", "Surrey", "Devon"], answer: 0, info: "Kent earned the nickname due to its abundance of orchards and hop gardens." },
+    { q: "Maidstone is the county town of which English county?", options: ["Essex", "Kent", "Hertfordshire", "Suffolk"], answer: 1, info: "Maidstone has been the historic county town of Kent for centuries." },
+    { q: "Which is the smallest historic county in England?", options: ["Isle of Wight", "Rutland", "Bedfordshire", "Berkshire"], answer: 1, info: "Rutland's motto is 'Multum in Parvo' (Much in Little)." },
+    { q: "St Davids, the smallest city in the UK, is located in which Welsh county?", options: ["Gwynedd", "Carmarthenshire", "Pembrokeshire", "Ceredigion"], answer: 2, info: "St Davids sits on the rugged Pembrokeshire coast." },
+    { q: "Which county contains the Lake District National Park?", options: ["Northumberland", "Cumbria", "Lancashire", "North Yorkshire"], answer: 1, info: "Cumbria is home to England's highest mountain, Scafell Pike." },
+    { q: "Giant's Causeway is located in which Northern Irish county?", options: ["County Down", "County Antrim", "County Armagh", "County Fermanagh"], answer: 1, info: "County Antrim is on the northeast coast of Northern Ireland." },
+    { q: "Which Scottish council area/county is home to Loch Ness?", options: ["Highland", "Moray", "Aberdeenshire", "Perth and Kinross"], answer: 0, info: "Highland is the largest local government area in the UK." },
+    { q: "Taunton is the county town of which South West county?", options: ["Dorset", "Wiltshire", "Somerset", "Devon"], answer: 2, info: "Taunton lies in the Vale of Taunton Deane in Somerset." },
+    { q: "Which English county has two separate coastlines (north and south)?", options: ["Cornwall", "Devon", "Dorset", "Somerset"], answer: 1, info: "Devon borders the Bristol Channel to the north and the English Channel to the south." },
+    { q: "Stonehenge is situated in which county?", options: ["Oxfordshire", "Gloucestershire", "Wiltshire", "Hampshire"], answer: 2, info: "Stonehenge stands on Salisbury Plain in Wiltshire." },
+    { q: "Which county is home to the Peak District's Bakewell (famous for its pudding)?", options: ["Derbyshire", "Staffordshire", "Nottinghamshire", "Cheshire"], answer: 0, info: "Bakewell is a market town in the Derbyshire Dales." },
+    { q: "What is the county town of Essex?", options: ["Colchester", "Southend-on-Sea", "Chelmsford", "Basildon"], answer: 2, info: "Chelmsford was granted city status in 2012." },
+    { q: "Which Welsh county contains Mount Snowdon (Yr Wyddfa)?", options: ["Conwy", "Powys", "Gwynedd", "Anglesey"], answer: 2, info: "Yr Wyddfa is the highest mountain in Wales at 1,085 metres." },
+    { q: "Which county borders Scotland and is home to Hadrian's Wall and Alnwick Castle?", options: ["Durham", "Northumberland", "Cumbria", "Tyne and Wear"], answer: 1, info: "Northumberland is England's northernmost county." },
+    { q: "Aylesbury is the county town of which county?", options: ["Buckinghamshire", "Bedfordshire", "Oxfordshire", "Northamptonshire"], answer: 0, info: "Aylesbury is located in central Buckinghamshire." },
+    { q: "Which county is famous for Stilton cheese (even though the village of Stilton is in Cambridgeshire)?", options: ["Leicestershire", "Lincolnshire", "Warwickshire", "Shropshire"], answer: 0, info: "Melton Mowbray in Leicestershire is a key producer of Stilton." },
+    { q: "Belfast sits primarily in which Northern Irish county?", options: ["County Tyrone", "County Londonderry", "County Antrim", "County Armagh"], answer: 2, info: "Most of Belfast is in County Antrim, with parts extending into County Down." },
+    { q: "Which is the largest county in England by area?", options: ["Lincolnshire", "North Yorkshire", "Devon", "Cumbria"], answer: 1, info: "North Yorkshire covers over 8,600 square kilometres." },
+    { q: "Shrewsbury is the county town of which West Midlands county?", options: ["Herefordshire", "Worcestershire", "Staffordshire", "Shropshire"], answer: 3, info: "Shrewsbury's town centre sits inside a loop of the River Severn." },
