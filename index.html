@@ -1,24 +1,61 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Gubby Runner</title>
+  <title>PC Repair Simulator</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-  <main class="game-wrapper">
-    <div class="hud">
-      <span>Gubby's Run</span>
-      <span>Score: <strong id="score">0</strong> | Best: <strong id="high-score">0</strong></span>
+<header>
+  <h1>🔧 PC REPAIR SIMULATOR</h1>
+  <button onclick="toggleObjective()">📋 Objectives</button>
+</header>
+
+<main>
+  <section class="workshop">
+    <div class="objective-box" id="objective">
+      <h2>📋 Current Objective</h2>
+      <p>Fix the issue on the motherboard.</p>
+      <small id="progressText">0 / 7 components installed</small>
+      <div class="progress">
+        <div class="bar" id="bar"></div>
+      </div>
     </div>
 
-    <canvas id="gameCanvas" width="700" height="250"></canvas>
+    <h2>🖥️ Computer Workbench</h2>
 
-    <p class="controls-hint">Press <strong>Space</strong>, <strong>Up Arrow</strong>, or <strong>Click / Tap</strong> to jump</p>
-  </main>
+    <div class="computer">
+      <div class="screen" id="screen">
+        <span id="screenText">⚠ NO SIGNAL<br>Computer not working</span>
+      </div>
 
-  <script src="script.js"></script>
+      <div class="parts-installed">
+        <div class="slot" data-part="Motherboard"><strong>🟩</strong>Motherboard</div>
+        <div class="slot" data-part="CPU"><strong>🧠</strong>CPU</div>
+        <div class="slot" data-part="RAM"><strong>📟</strong>RAM</div>
+        <div class="slot" data-part="Power Supply"><strong>🔋</strong>Power Supply</div>
+        <div class="slot" data-part="Graphics Card"><strong>🎮</strong>Graphics Card</div>
+        <div class="slot" data-part="Screen Cable"><strong>🔌</strong>Screen Cable</div>
+        <div class="slot" data-part="Screen"><strong>🖥️</strong>Screen</div>
+      </div>
+    </div>
+
+    <p class="message" id="message">
+      Select an item from the parts menu to install it.
+    </p>
+  </section>
+
+  <aside class="inventory">
+    <h2>📦 Parts Menu</h2>
+    <p>Available components:</p>
+    <div id="items"></div>
+  </aside>
+</main>
+
+<script src="script.js"></script>
 </body>
 </html>
+  
