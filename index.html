@@ -4,95 +4,58 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PC Repair Simulator test</title>
+  <title>PC Repair Simulator</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
 <header>
-  <h1>PC REPAIR SIMULATOR</h1>
-  <nav>
-    <button onclick="showHome()">Home</button>
-    <button onclick="showObjectives()">Objectives</button>
-  </nav>
+  <h1>🔧 PC REPAIR SIMULATOR</h1>
+  <button onclick="toggleObjective()">📋 Objectives</button>
 </header>
 
-<!-- MAIN WEBSITE -->
-<section id="home" class="page">
-  <div class="welcome">
-    <h2>Welcome to PC Repair Simulator</h2>
-    <p>Find broken computers, repair them and become a PC technician.</p>
-    <button class="primary" onclick="showObjectives()">
-      View Objectives
-    </button>
-  </div>
-</section>
-
-<!-- OBJECTIVES -->
-<section id="objectives" class="page hidden">
-  <h2>📋 Your Objectives</h2>
-
-  <div class="objective-card">
-    <div>
-      <h3>Fix the issue on the motherboard</h3>
-      <p>Repair the computer by installing all the missing components.</p>
-    </div>
-    <button class="primary" onclick="startObjective()">
-      Do Objective
-    </button>
-  </div>
-</section>
-
-<!-- REPAIR WORKSHOP -->
-<section id="workshop" class="page hidden">
-  <h2>Computer Repair Workshop</h2>
-
-  <div class="repair-layout">
-    <div class="workbench">
-      <h3>Computer</h3>
-
-      <div class="computer">
-        <div class="screen" id="screen">
-          <span id="screenText">
-            NO SIGNAL<br>Computer not working
-          </span>
-        </div>
-
-        <div class="parts-installed">
-          <div class="slot" data-part="Motherboard">Motherboard</div>
-          <div class="slot" data-part="CPU">CPU</div>
-          <div class="slot" data-part="RAM">RAM</div>
-          <div class="slot" data-part="Power Supply">Power Supply</div>
-          <div class="slot" data-part="Graphics Card">Graphics Card</div>
-          <div class="slot" data-part="Screen Cable">Screen Cable</div>
-          <div class="slot" data-part="Screen">Screen</div>
-        </div>
-      </div>
-
-      <p id="message">Select a component to install it.</p>
-
+<main>
+  <section class="workshop">
+    <div class="objective-box" id="objective">
+      <h2>📋 Current Objective</h2>
+      <p>Fix the issue on the motherboard</p>
+      <small id="progressText">0 / 7 components installed</small>
       <div class="progress">
         <div class="bar" id="bar"></div>
       </div>
-      <small id="progressText">0 / 7 components installed</small>
     </div>
 
-    <aside class="inventory">
-      <h3>Available Items</h3>
-      <div id="items"></div>
-    </aside>
-  </div>
-</section>
+    <h2>🖥️ Computer Workbench</h2>
 
-<!-- LOADING SCREEN -->
-<section id="loading" class="page hidden">
-  <div class="loading-content">
-    <div class="spinner"></div>
-    <h2>Repair Complete!</h2>
-    <p>Returning to website...</p>
-  </div>
-</section>
+    <div class="computer">
+      <div class="screen" id="screen">
+        <span id="screenText">⚠ NO SIGNAL<br>Computer not working</span>
+      </div>
+
+      <div class="parts-installed">
+        <div class="slot" data-part="Motherboard"><strong>🟩</strong>Motherboard</div>
+        <div class="slot" data-part="CPU"><strong>🧠</strong>CPU</div>
+        <div class="slot" data-part="RAM"><strong>📟</strong>RAM</div>
+        <div class="slot" data-part="Power Supply"><strong>🔋</strong>Power Supply</div>
+        <div class="slot" data-part="Graphics Card"><strong>🎮</strong>Graphics Card</div>
+        <div class="slot" data-part="Screen Cable"><strong>🔌</strong>Screen Cable</div>
+        <div class="slot" data-part="Screen"><strong>🖥️</strong>Screen</div>
+      </div>
+    </div>
+
+    <p class="message" id="message">
+      Select an item from the parts menu to install it.
+    </p>
+  </section>
+
+  <aside class="inventory">
+    <h2>📦 Parts Menu</h2>
+    <p>Available components:</p>
+    <div id="items"></div>
+  </aside>
+</main>
 
 <script src="script.js"></script>
 </body>
 </html>
+  
