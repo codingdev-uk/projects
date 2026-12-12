@@ -1,24 +1,84 @@
-
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Echoes Beyond</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2308090e'/%3E%3Ccircle cx='32' cy='32' r='16' fill='%23dfc77b'/%3E%3C/svg%3E">
+  <meta name="theme-color" content="#10172a">
+  <title>County Quest</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%2310172a'/%3E%3Ctext x='32' y='44' font-size='38' text-anchor='middle'%3E🌍%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main class="shell">
-    <canvas id="game" width="1280" height="720" aria-label="Echoes Beyond game"></canvas>
-    <div id="start" class="start">
-      <div class="title-mark">
-        <span class="eyebrow">A CINEMATIC EXPERIENCE</span>
-        <h1>ECHOES<br><em>BEYOND</em></h1>
-        <p>Two souls. One impossible journey.</p>
+  <main class="game-shell">
+    <header class="topbar">
+      <button class="brand" id="homeButton" aria-label="Return to home">
+        <span class="brand-globe">🌍</span>
+        <span>COUNTY QUEST</span>
+      </button>
+      <div class="score-pill"><span id="headerScore">0</span> pts</div>
+    </header>
+
+    <section class="screen active" id="welcomeScreen">
+      <div class="hero">
+        <div class="hero-copy">
+          <span class="eyebrow">THE COUNTIES ARE WAITING</span>
+          <h1>How well do you know England's counties?</h1>
+          <p>Travel through all 48 ceremonial counties, test your local knowledge, and become a county expert.</p>
+          <button class="primary-button" id="startButton">Start the journey <span>→</span></button>
+        </div>
+        <div class="globe-card" aria-hidden="true">
+          <div class="orbit orbit-one"></div>
+          <div class="orbit orbit-two"></div>
+          <div class="world">🌎</div>
+          <div class="pin pin-one">FR</div>
+          <div class="pin pin-two">JP</div>
+          <div class="pin pin-three">BR</div>
+        </div>
       </div>
-      <button id="begin">BEGIN JOURNEY <span>→</span></button>
-    </div>
+
+      <div class="stat-row">
+        <div>        <strong>48</strong><span>Counties</span></div>
+        <div><strong>4</strong><span>Choices each</span></div>
+        <div><strong>1</strong><span>World to explore</span></div>
+      </div>
+    </section>
+
+    <section class="screen" id="quizScreen">
+      <div class="quiz-layout">
+        <aside class="progress-panel">
+          <span class="progress-label">EXPEDITION</span>
+          <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+          <strong id="questionNumber">01 / 48</strong>
+          <div class="route" aria-hidden="true">
+            <span class="route-line"></span>
+            <span class="route-dot active"></span>
+            <span class="route-dot"></span>
+            <span class="route-dot"></span>
+            <span class="route-dot"></span>
+            <span class="route-dot final">★</span>
+          </div>
+        </aside>
+
+        <div class="question-panel">
+          <div class="category" id="category">GEOGRAPHY</div>
+          <h2 id="questionText">Which country has the world's largest population?</h2>
+          <div class="answers" id="answers"></div>
+          <div class="feedback" id="feedback" aria-live="polite"></div>
+          <button class="next-button" id="nextButton" disabled>Next question <span>→</span></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="resultScreen">
+      <div class="result-card">
+        <div class="result-globe" id="resultGlobe">🌍</div>
+        <span class="eyebrow">EXPEDITION COMPLETE</span>
+        <h2 id="resultTitle">World Explorer</h2>
+        <p id="resultMessage">You know your way around England's counties.</p>
+        <div class="final-score"><strong id="finalScore">0</strong><span>/ 480 points</span></div>
+        <button class="primary-button" id="restartButton">Explore again <span>↻</span></button>
+      </div>
+    </section>
   </main>
   <script src="script.js"></script>
 </body>
