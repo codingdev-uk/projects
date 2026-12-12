@@ -423,7 +423,7 @@ if (dx * dx + dy * dy < item.radius * item.radius) {
 if (item.good) {
 const gained = gobby.dancing ? item.points * 2 : item.points;
 score += gained;
-spawnParticle(gobby.x + 20, gobby.y - 10, +${gained} Yessirski!, '#2ac3de');
+spawnParticle(gobby.x + 20, gobby.y - 10, `+${gained} Yessirski!`, '#2ac3de');
 items.splice(i, 1);
 // Trigger Milestone Cinematic every 500 clout
 if (score >= nextMilestone) {
@@ -560,7 +560,7 @@ ctx.restore();
 function drawCinematicOverlays() {
 // Flash effect
 if (cine.flash > 0) {
-ctx.fillStyle = rgba(255, 255, 255, ${cine.flash});
+ctx.fillStyle = `rgba(255, 255, 255, ${cine.flash})`;
 ctx.fillRect(0, 0, canvas.width, canvas.height);
 }
 // Letterbox bars
@@ -653,7 +653,7 @@ ctx.font = 'bold 34px sans-serif';
 ctx.fillText('CAUGHT DOING CHORES!', canvas.width / 2, 145);
 ctx.fillStyle = '#ffffff';
 ctx.font = '20px sans-serif';
-ctx.fillText(Final Clout: ${score}, canvas.width / 2, 195);
+ctx.fillText(`Final Clout: ${score}`, canvas.width / 2, 195);
 ctx.fillStyle = '#9ece6a';
 ctx.font = 'bold 20px sans-serif';
 ctx.fillText('Press SPACE to Goob Again', canvas.width / 2, 255);
