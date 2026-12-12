@@ -1,17 +1,157 @@
-<!DOCTYPE html>
-<html>
+<!doctype html>
+<html lang="en">
   <head>
-    <title>Gobby</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#fff4e8">
+    <meta name="description" content="Meet Gobby: a cheerful little steak with a big personality.">
+    <title>Meet Gobby</title>
     <style>
+      :root {
+        color-scheme: light;
+        font-family: "Trebuchet MS", Arial, sans-serif;
+        color: #38251f;
+        background: #fff4e8;
+      }
+
+      * { box-sizing: border-box; }
+
       body {
-        font-family: "Comic Sans MS", Arial, sans-serif;
-        color: #2c3e50;
+        min-height: 100vh;
+        margin: 0;
+        display: grid;
+        place-items: center;
+        padding: 32px 20px;
+        background:
+          radial-gradient(ellipse at 12% 18%, #ffe1c9 0, transparent 28%),
+          radial-gradient(ellipse at 88% 82%, #f9d6cb 0, transparent 30%),
+          #fff4e8;
+      }
+
+      main {
+        width: min(100%, 1040px);
+        overflow: hidden;
+        border: 1px solid #f1dfd0;
+        border-radius: 30px;
+        background: #fffdf9;
+        box-shadow: 0 24px 70px #78432b1c;
+      }
+
+      .topbar {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 24px 7%;
+        color: #694238;
+        font-size: 15px;
+        font-weight: 800;
+        letter-spacing: .04em;
+      }
+
+      .mark {
+        display: grid;
+        width: 34px;
+        height: 34px;
+        place-items: center;
+        border-radius: 50%;
+        background: #f27b57;
+        color: white;
+        font-size: 18px;
+      }
+
+      .hero {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        align-items: center;
+        gap: 32px;
+        padding: 24px 7% 64px;
+      }
+
+      .copy { max-width: 430px; }
+
+      .eyebrow {
+        margin: 0 0 14px;
+        color: #df6848;
+        font-size: 13px;
+        font-weight: 900;
+        letter-spacing: .15em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: clamp(52px, 8vw, 88px);
+        line-height: .98;
+        letter-spacing: -.065em;
+      }
+
+      .intro {
+        margin: 22px 0 0;
+        color: #765d54;
+        font-size: clamp(17px, 2vw, 20px);
+        line-height: 1.65;
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 26px;
+        padding: 11px 16px;
+        border: 1px solid #f3d9c8;
+        border-radius: 999px;
+        background: #fff6ee;
+        color: #694238;
+        font-size: 14px;
+        font-weight: 700;
+      }
+
+      .art {
+        display: grid;
+        min-height: 360px;
+        place-items: center;
+        border-radius: 24px;
+        background: #ffe8d7;
+      }
+
+      .art img {
+        display: block;
+        width: min(100%, 430px);
+        height: auto;
+        padding: 12px;
+      }
+
+      footer {
+        padding: 18px 7%;
+        border-top: 1px solid #f4e8dc;
+        color: #987b6f;
+        font-size: 13px;
+        text-align: center;
+      }
+
+      @media (max-width: 700px) {
+        .topbar { padding: 20px 7%; }
+        .hero { grid-template-columns: 1fr; gap: 30px; padding-top: 18px; }
+        .copy { text-align: center; margin-inline: auto; }
+        .art { min-height: 280px; }
       }
     </style>
   </head>
-
   <body>
-    <h1>Hi, my name is Gobby, like Gobby is a steak from Japan, get it?</h1>  
-    <img src="gobby.png" alt="Gobby image" width="300">
+    <main>
+      <header class="topbar"><span class="mark" aria-hidden="true">G</span> GOBBY'S LITTLE CORNER</header>
+      <section class="hero" aria-labelledby="gobby-title">
+        <div class="copy">
+          <p class="eyebrow">A little slice of happy</p>
+          <h1 id="gobby-title">Meet Gobby<span aria-hidden="true">.</span></h1>
+          <p class="intro">A cheerful little steak with a big personality. Gobby brings a sprinkle of Japanese-steakhouse silliness and a whole lot of smiles.</p>
+          <span class="badge"><span aria-hidden="true">🥩</span> 100% well-done fun</span>
+        </div>
+        <div class="art">
+          <img src="./gobby.svg" alt="Gobby, a smiling cartoon steak with rosy cheeks">
+        </div>
+      </section>
+      <footer>Stay a little silly. Stay well-done.</footer>
+    </main>
   </body>
 </html>
