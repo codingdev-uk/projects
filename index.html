@@ -3,19 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>UK County Quiz</title>
+  <title>Kent Route Map: Maidstone to Rochester</title>
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com" />
   <style>
-    :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --primary: #3b82f6;
-      --primary-hover: #2563eb;
-      --correct: #22c55e;
-      --wrong: #ef4444;
-    }
-
     * {
       box-sizing: border-box;
       margin: 0;
@@ -24,224 +15,375 @@
     }
 
     body {
-      background-color: var(--bg);
-      color: var(--text);
       display: flex;
-      justify-content: center;
-      align-items: center;
-      min-height: 100vh;
-      padding: 20px;
-    }
-
-    .container {
-      background-color: var(--card);
-      width: 100%;
-      max-width: 600px;
-      border-radius: 16px;
-      padding: 32px;
-      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3);
-    }
-
-    .header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 24px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid #334155;
-    }
-
-    .badge {
-      background: #334155;
-      padding: 6px 12px;
-      border-radius: 20px;
-      font-size: 0.875rem;
-      font-weight: 600;
-    }
-
-    .progress-bar {
-      width: 100%;
-      height: 8px;
-      background: #334155;
-      border-radius: 4px;
-      margin-bottom: 24px;
+      height: 100vh;
+      background: #0f172a;
+      color: #f8fafc;
       overflow: hidden;
     }
 
-    .progress-fill {
-      height: 100%;
-      background: var(--primary);
-      width: 0%;
-      transition: width 0.3s ease;
+    /* Sidebar */
+    .sidebar {
+      width: 380px;
+      background: #1e293b;
+      border-right: 1px solid #334155;
+      display: flex;
+      flex-direction: column;
+      z-index: 1000;
+      overflow-y: auto;
     }
 
-    h1 {
-      font-size: 1.75rem;
-      margin-bottom: 12px;
+    .sidebar-header {
+      padding: 20px;
+      background: #0f172a;
+      border-bottom: 1px solid #334155;
     }
 
-    .question-text {
+    .sidebar-header h1 {
       font-size: 1.25rem;
-      font-weight: 600;
-      margin-bottom: 24px;
-      line-height: 1.4;
+      margin-bottom: 6px;
     }
 
-    .options {
-      display: grid;
+    .route-meta {
+      display: flex;
       gap: 12px;
+      font-size: 0.85rem;
+      color: #94a3b8;
     }
 
-    button.option-btn {
-      background: #334155;
-      color: var(--text);
-      border: 2px solid transparent;
-      padding: 16px;
-      border-radius: 10px;
-      font-size: 1rem;
-      text-align: left;
+    .badge {
+      background: #3b82f6;
+      color: white;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.75rem;
+    }
+
+    .controls {
+      padding: 16px 20px;
+      border-bottom: 1px solid #334155;
+      display: flex;
+      gap: 8px;
+    }
+
+    button {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.85rem;
       cursor: pointer;
-      transition: all 0.2s;
-      font-weight: 500;
-    }
-
-    button.option-btn:hover:not(:disabled) {
-      background: #475569;
-      transform: translateY(-1px);
-    }
-
-    button.option-btn.correct {
-      background: rgba(34, 197, 94, 0.2);
-      border-color: var(--correct);
-      color: #86efac;
-    }
-
-    button.option-btn.wrong {
-      background: rgba(239, 68, 68, 0.2);
-      border-color: var(--wrong);
-      color: #fca5a5;
-    }
-
-    button.option-btn:disabled {
-      cursor: default;
-    }
-
-    .feedback {
-      margin-top: 20px;
-      min-height: 24px;
-      font-weight: 500;
-      color: var(--muted);
+      transition: 0.2s;
     }
 
     .btn-primary {
-      background: var(--primary);
+      background: #3b82f6;
       color: white;
-      border: none;
-      padding: 14px 28px;
-      border-radius: 10px;
-      font-size: 1rem;
-      font-weight: 600;
-      cursor: pointer;
-      margin-top: 24px;
-      width: 100%;
-      transition: background 0.2s;
     }
 
     .btn-primary:hover {
-      background: var(--primary-hover);
+      background: #2563eb;
     }
 
-    .hidden {
-      display: none;
+    .btn-secondary {
+      background: #334155;
+      color: #f8fafc;
     }
 
-    .results {
-      text-align: center;
+    .btn-secondary:hover {
+      background: #475569;
     }
 
-    .score-circle {
-      width: 140px;
-      height: 140px;
-      border-radius: 50%;
-      border: 6px solid var(--primary);
+    .waypoints-list {
+      padding: 16px 20px;
       display: flex;
       flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      margin: 24px auto;
+      gap: 14px;
     }
 
-    .score-num {
-      font-size: 2.25rem;
-      font-weight: 800;
+    .step-card {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 14px;
+      cursor: pointer;
+      transition: all 0.2s;
+      position: relative;
+    }
+
+    .step-card:hover {
+      border-color: #3b82f6;
+      transform: translateX(3px);
+    }
+
+    .step-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .step-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: #f8fafc;
+    }
+
+    .road-tag {
+      background: #15803d;
+      color: #dcfce7;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .road-tag.motorway {
+      background: #1d4ed8;
+      color: #dbeafe;
+    }
+
+    .road-tag.local {
+      background: #b45309;
+      color: #fef3c7;
+    }
+
+    .step-desc {
+      font-size: 0.85rem;
+      color: #94a3b8;
+      line-height: 1.45;
+    }
+
+    /* Map Container */
+    #map {
+      flex: 1;
+      height: 100%;
+    }
+
+    /* Custom Leaflet Popup */
+    .leaflet-popup-content-wrapper {
+      background: #1e293b;
+      color: #f8fafc;
+      border-radius: 10px;
+      border: 1px solid #475569;
+    }
+    .leaflet-popup-tip {
+      background: #1e293b;
+    }
+    .popup-title {
+      font-weight: 700;
+      font-size: 1rem;
+      margin-bottom: 4px;
+      color: #60a5fa;
+    }
+    .popup-body {
+      font-size: 0.85rem;
+      line-height: 1.4;
+      color: #cbd5e1;
+    }
+
+    @media (max-width: 768px) {
+      body {
+        flex-direction: column-reverse;
+      }
+      .sidebar {
+        width: 100%;
+        height: 45vh;
+        border-right: none;
+        border-top: 1px solid #334155;
+      }
+      #map {
+        height: 55vh;
+      }
     }
   </style>
 </head>
 <body>
 
-<div class="container">
-  <!-- Start Screen -->
-  <div id="start-screen">
-    <h1>🇬🇧 UK County Quiz</h1>
-    <p style="color: var(--muted); line-height: 1.6; margin-bottom: 24px;">
-      Test your British geography knowledge! Identify counties from their county towns, famous landmarks, nicknames, and coastlines across England, Scotland, Wales, and Northern Ireland.
-    </p>
-    <div style="margin-bottom: 20px;">
-      <label style="display: block; margin-bottom: 8px; font-weight: 600;">Select Quiz Length:</label>
-      <select id="q-count" style="width: 100%; padding: 12px; border-radius: 8px; background: #334155; color: white; border: none; font-size: 1rem;">
-        <option value="10">Quick Game (10 Questions)</option>
-        <option value="20">Standard Game (20 Questions)</option>
-        <option value="30">Full Challenge (30 Questions)</option>
-      </select>
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <h1>Kent: Maidstone → Rochester</h1>
+      <div class="route-meta">
+        <span class="badge">8.6 miles</span>
+        <span>~21 mins drive</span>
+        <span>Toll-free</span>
+      </div>
     </div>
-    <button class="btn-primary" onclick="startQuiz()">Start Quiz</button>
+
+    <div class="controls">
+      <button class="btn-primary" onclick="fitRoute()">Zoom to Route</button>
+      <button class="btn-secondary" onclick="showKent()">Overview of Kent</button>
+    </div>
+
+    <div class="waypoints-list" id="waypoints-list">
+      <!-- Populated by JavaScript -->
+    </div>
   </div>
 
-  <!-- Quiz Screen -->
-  <div id="quiz-screen" class="hidden">
-    <div class="header">
-      <span class="badge" id="q-tracker">Question 1/10</span>
-      <span class="badge" id="score-tracker">Score: 0</span>
-    </div>
-    <div class="progress-bar">
-      <div class="progress-fill" id="progress-fill"></div>
-    </div>
-    <div class="question-text" id="question-text">Loading question...</div>
-    <div class="options" id="options-container"></div>
-    <div class="feedback" id="feedback"></div>
-    <button class="btn-primary hidden" id="next-btn" onclick="nextQuestion()">Next Question →</button>
-  </div>
+  <div id="map"></div>
 
-  <!-- Result Screen -->
-  <div id="result-screen" class="results hidden">
-    <h1>Quiz Complete!</h1>
-    <div class="score-circle">
-      <span class="score-num" id="final-score">0/10</span>
-      <span style="font-size: 0.85rem; color: var(--muted);" id="final-pct">0%</span>
-    </div>
-    <p id="result-message" style="color: var(--muted); font-size: 1.1rem; margin-bottom: 12px;"></p>
-    <button class="btn-primary" onclick="resetQuiz()">Play Again</button>
-  </div>
-</div>
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com"></script>
+  <script>
+    // Initialize Map centered on Kent
+    const map = L.map('map').setView([51.27, 0.58], 10);
 
-<script>
-  const allQuestions = [
-    { q: "Which county is known as the 'Garden of England'?", options: ["Kent", "Sussex", "Surrey", "Devon"], answer: 0, info: "Kent earned the nickname due to its abundance of orchards and hop gardens." },
-    { q: "Maidstone is the county town of which English county?", options: ["Essex", "Kent", "Hertfordshire", "Suffolk"], answer: 1, info: "Maidstone has been the historic county town of Kent for centuries." },
-    { q: "Which is the smallest historic county in England?", options: ["Isle of Wight", "Rutland", "Bedfordshire", "Berkshire"], answer: 1, info: "Rutland's motto is 'Multum in Parvo' (Much in Little)." },
-    { q: "St Davids, the smallest city in the UK, is located in which Welsh county?", options: ["Gwynedd", "Carmarthenshire", "Pembrokeshire", "Ceredigion"], answer: 2, info: "St Davids sits on the rugged Pembrokeshire coast." },
-    { q: "Which county contains the Lake District National Park?", options: ["Northumberland", "Cumbria", "Lancashire", "North Yorkshire"], answer: 1, info: "Cumbria is home to England's highest mountain, Scafell Pike." },
-    { q: "Giant's Causeway is located in which Northern Irish county?", options: ["County Down", "County Antrim", "County Armagh", "County Fermanagh"], answer: 1, info: "County Antrim is on the northeast coast of Northern Ireland." },
-    { q: "Which Scottish council area/county is home to Loch Ness?", options: ["Highland", "Moray", "Aberdeenshire", "Perth and Kinross"], answer: 0, info: "Highland is the largest local government area in the UK." },
-    { q: "Taunton is the county town of which South West county?", options: ["Dorset", "Wiltshire", "Somerset", "Devon"], answer: 2, info: "Taunton lies in the Vale of Taunton Deane in Somerset." },
-    { q: "Which English county has two separate coastlines (north and south)?", options: ["Cornwall", "Devon", "Dorset", "Somerset"], answer: 1, info: "Devon borders the Bristol Channel to the north and the English Channel to the south." },
-    { q: "Stonehenge is situated in which county?", options: ["Oxfordshire", "Gloucestershire", "Wiltshire", "Hampshire"], answer: 2, info: "Stonehenge stands on Salisbury Plain in Wiltshire." },
-    { q: "Which county is home to the Peak District's Bakewell (famous for its pudding)?", options: ["Derbyshire", "Staffordshire", "Nottinghamshire", "Cheshire"], answer: 0, info: "Bakewell is a market town in the Derbyshire Dales." },
-    { q: "What is the county town of Essex?", options: ["Colchester", "Southend-on-Sea", "Chelmsford", "Basildon"], answer: 2, info: "Chelmsford was granted city status in 2012." },
-    { q: "Which Welsh county contains Mount Snowdon (Yr Wyddfa)?", options: ["Conwy", "Powys", "Gwynedd", "Anglesey"], answer: 2, info: "Yr Wyddfa is the highest mountain in Wales at 1,085 metres." },
-    { q: "Which county borders Scotland and is home to Hadrian's Wall and Alnwick Castle?", options: ["Durham", "Northumberland", "Cumbria", "Tyne and Wear"], answer: 1, info: "Northumberland is England's northernmost county." },
-    { q: "Aylesbury is the county town of which county?", options: ["Buckinghamshire", "Bedfordshire", "Oxfordshire", "Northamptonshire"], answer: 0, info: "Aylesbury is located in central Buckinghamshire." },
-    { q: "Which county is famous for Stilton cheese (even though the village of Stilton is in Cambridgeshire)?", options: ["Leicestershire", "Lincolnshire", "Warwickshire", "Shropshire"], answer: 0, info: "Melton Mowbray in Leicestershire is a key producer of Stilton." },
-    { q: "Belfast sits primarily in which Northern Irish county?", options: ["County Tyrone", "County Londonderry", "County Antrim", "County Armagh"], answer: 2, info: "Most of Belfast is in County Antrim, with parts extending into County Down." },
-    { q: "Which is the largest county in England by area?", options: ["Lincolnshire", "North Yorkshire", "Devon", "Cumbria"], answer: 1, info: "North Yorkshire covers over 8,600 square kilometres." },
-    { q: "Shrewsbury is the county town of which West Midlands county?", options: ["Herefordshire", "Worcestershire", "Staffordshire", "Shropshire"], answer: 3, info: "Shrewsbury's town centre sits inside a loop of the River Severn." },
+    // Load OpenStreetMap Tiles
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 18,
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    // Approximate Kent County Boundary Polygon
+    const kentBoundary = [
+      [51.45, 0.22], [51.49, 0.65], [51.39, 1.42], [51.12, 1.38],
+      [50.92, 0.96], [51.02, 0.52], [51.14, 0.12], [51.31, 0.08], [51.45, 0.22]
+    ];
+
+    L.polygon(kentBoundary, {
+      color: '#3b82f6',
+      weight: 2,
+      dashArray: '6, 6',
+      fillColor: '#3b82f6',
+      fillOpacity: 0.06
+    }).addTo(map).bindTooltip("County of Kent");
+
+    // Detailed Route Waypoints & Road Info
+    const routeStops = [
+      {
+        title: "1. Maidstone Town Centre (Start)",
+        road: "A229",
+        tagClass: "",
+        coords: [51.2748, 0.5231],
+        desc: "Start near Maidstone East / Royal Engineers Road. Head northbound along the River Medway towards Sandling Road.",
+        details: "Speed Limit: 30 mph • Heavy town centre traffic during peak hours."
+      },
+      {
+        title: "2. M20 Junction 6 (Running Horse)",
+        road: "M20 / A229",
+        tagClass: "motorway",
+        coords: [51.2982, 0.5117],
+        desc: "Cross the busy M20 roundabout interchange. Stay in the middle/right lanes to join the A229 dual carriageway north.",
+        details: "Watch for motorway slip-road merging traffic • Speed Limit: 40–50 mph."
+      },
+      {
+        title: "3. Blue Bell Hill Ascent",
+        road: "A229 North",
+        tagClass: "",
+        coords: [51.3255, 0.5065],
+        desc: "Steep dual-carriageway climb up the North Downs escarpment passing Kits Coty and Robin Hood Junction.",
+        details: "70 mph Dual Carriageway • Average Speed Cameras enforced • Slow HGVs in left lane."
+      },
+      {
+        title: "4. M2 Junction 3 (Taddington)",
+        road: "M2 / A229",
+        tagClass: "motorway",
+        coords: [51.3458, 0.5078],
+        desc: "Major motorway roundabout above the Medway Towns. Continue straight over onto Maidstone Road (A229) or fork left onto B2097 via Borstal.",
+        details: "Complex multi-lane roundabout • Follow signs for Chatham & Rochester."
+      },
+      {
+        title: "5. Horsted & Chatham Descent",
+        road: "A229 / A2",
+        tagClass: "",
+        coords: [51.3685, 0.5165],
+        desc: "Descend past Fort Horsted and Rochester Airport into the Medway valley, turning left onto New Road (A2).",
+        details: "Speed Limit: 30–40 mph • Residential & urban junctions."
+      },
+      {
+        title: "6. Rochester High Street & Castle",
+        road: "A2 / B2097",
+        tagClass: "local",
+        coords: [51.3886, 0.5034],
+        desc: "Arrive at Star Hill and historic Rochester High Street beside Rochester Castle, Cathedral, and the River Medway.",
+        details: "Speed Limit: 20–30 mph • Pay & display parking near Castle Gardens."
+      }
+    ];
+
+    // Detailed polyline coordinates tracing the A229 corridor
+    const routeCoordinates = [
+      [51.2748, 0.5231],
+      [51.2815, 0.5198],
+      [51.2895, 0.5142],
+      [51.2982, 0.5117],
+      [51.3075, 0.5072],
+      [51.3170, 0.5048],
+      [51.3255, 0.5065],
+      [51.3360, 0.5082],
+      [51.3458, 0.5078],
+      [51.3562, 0.5125],
+      [51.3685, 0.5165],
+      [51.3792, 0.5150],
+      [51.3845, 0.5088],
+      [51.3886, 0.5034]
+    ];
+
+    // Alternative Scenic Route via B2097 (Borstal)
+    const scenicCoordinates = [
+      [51.3458, 0.5078],
+      [51.3535, 0.4955],
+      [51.3655, 0.4892],
+      [51.3775, 0.4935],
+      [51.3886, 0.5034]
+    ];
+
+    // Draw Alternative Route (Dashed Orange)
+    const scenicLine = L.polyline(scenicCoordinates, {
+      color: '#f59e0b',
+      weight: 4,
+      dashArray: '8, 8',
+      opacity: 0.85
+    }).addTo(map).bindPopup("<div class='popup-title'>Alternative: B2097 (Rochester Road)</div><div class='popup-body'>Scenic single-carriageway route through Borstal alongside the River Medway.</div>");
+
+    // Draw Primary A229 Route (Solid Red/Blue)
+    const primaryLine = L.polyline(routeCoordinates, {
+      color: '#ef4444',
+      weight: 6,
+      opacity: 0.9
+    }).addTo(map).bindPopup("<div class='popup-title'>Primary Route: A229 Northbound</div><div class='popup-body'>Fastest 8.6-mile dual-carriageway route via Blue Bell Hill.</div>");
+
+    // Add Markers & Populate Sidebar
+    const markers = [];
+    const listContainer = document.getElementById('waypoints-list');
+
+    routeStops.forEach((stop, index) => {
+      // Create numbered circular marker
+      const icon = L.divIcon({
+        className: 'custom-pin',
+        html: `<div style="background:#ef4444; color:white; width:26px; height:26px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:bold; font-size:12px; border:2px solid white; box-shadow:0 2px 6px rgba(0,0,0,0.4);">${index + 1}</div>`,
+        iconSize:,
+        iconAnchor: [13, 13]
+      });
+
+      const marker = L.marker(stop.coords, { icon }).addTo(map);
+      marker.bindPopup(`
+        <div class="popup-title">${stop.title}</div>
+        <div class="popup-body">
+          <p style="margin-bottom:6px;">${stop.desc}</p>
+          <strong style="color:#93c5fd;">${stop.details}</strong>
+        </div>
+      `);
+      markers.push(marker);
+
+      // Build Sidebar Card
+      const card = document.createElement('div');
+      card.className = 'step-card';
+      card.innerHTML = <div class="step-header"> <span class="step-title">${stop.title}</span> <span class="road-tag ${stop.tagClass}">${stop.road}</span> </div> <div class="step-desc">${stop.desc}</div> <div style="font-size:0.75rem; color:#60a5fa; margin-top:6px;">${stop.details}</div>;
+      card.onclick = () => {
+      map.flyTo(stop.coords, 14, { duration: 1 });
+      marker.openPopup();
+};
+      listContainer.appendChild(card);
+});
+  function fitRoute() {
+  map.fitBounds(primaryLine.getBounds(), { padding: [50, 50] });
+}
+    
+  function showKent() {
+  map.setView([51.25, 0.72], 9);
+}
+// Start zoomed onto the route
+fitRoute();
+
