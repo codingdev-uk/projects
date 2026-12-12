@@ -61,6 +61,27 @@
         </div>
       </section>
 
+      <section class="progress-panel" aria-label="Saved game progress">
+        <div class="points-total">
+          <span class="hud-label">Lifetime points</span>
+          <strong id="totalPointsValue">0</strong>
+        </div>
+        <p id="progressStatus">Collect points to unlock Gobby upgrades.</p>
+        <button class="shop-button" id="petShopButton" type="button" disabled>Pet shop — unlock at 5,000</button>
+      </section>
+
+      <dialog class="pet-shop-dialog" id="petShopDialog" aria-labelledby="petShopTitle">
+        <div class="shop-header">
+          <div>
+            <p class="eyebrow">Garden companions</p>
+            <h2 id="petShopTitle">Gobby Pet Shop</h2>
+          </div>
+          <button class="icon-button" id="closePetShopButton" type="button" aria-label="Close pet shop">×</button>
+        </div>
+        <p class="shop-description">Choose a Gobby companion. Its luck makes good herbs more likely to appear.</p>
+        <div class="pet-list" id="petList"></div>
+      </dialog>
+
       <div class="touch-controls" aria-label="Touch movement controls">
         <button id="leftButton" type="button" aria-label="Move left">←</button>
         <button id="rightButton" type="button" aria-label="Move right">→</button>
