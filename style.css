@@ -1,1 +1,11 @@
+body {
+  font-family: sans-serif;
+  display: flex;
+  justify-content: center;
+  padding-top: 50px;
+}
 
+.chart-container {
+  width: 600px;
+  height: 400px;
+}
