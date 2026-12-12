@@ -16,10 +16,38 @@
           <span class="brand-mark" aria-hidden="true"><img src="./gobby.svg" alt=""></span>
           <span>Gobby's Garden Dash</span>
         </div>
+        <nav class="game-nav" aria-label="Game menu">
+          <button class="nav-button" id="shopButton" type="button" aria-label="Open skin shop">
+            <span aria-hidden="true">🛍</span><span class="nav-label">Shop</span>
+          </button>
+          <button class="nav-button" id="settingsButton" type="button" aria-label="Open settings">
+            <span aria-hidden="true">⚙</span><span class="nav-label">Settings</span>
+          </button>
+        </nav>
         <button class="icon-button" id="soundButton" type="button" aria-label="Mute sound" title="Mute sound">
           <span id="soundIcon" aria-hidden="true">♪</span>
         </button>
       </header>
+
+      <div class="feature-overlay hidden" id="shopOverlay" role="dialog" aria-modal="true" aria-labelledby="shopTitle">
+        <section class="feature-panel">
+          <button class="panel-close" type="button" data-close-panel aria-label="Close shop">×</button>
+          <p class="eyebrow">Gobby's closet</p>
+          <h2 id="shopTitle">Skin shop</h2>
+          <p class="panel-balance">Your points: <strong id="pointsValue">0</strong></p>
+          <div class="skin-grid" id="skinGrid"></div>
+        </section>
+      </div>
+
+      <div class="feature-overlay hidden" id="settingsOverlay" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+        <section class="feature-panel settings-panel">
+          <button class="panel-close" type="button" data-close-panel aria-label="Close settings">×</button>
+          <p class="eyebrow">Make it yours</p>
+          <h2 id="settingsTitle">Wallpapers</h2>
+          <p class="settings-description">Choose a wallpaper for your game.</p>
+          <div class="wallpaper-grid" id="wallpaperGrid"></div>
+        </section>
+      </div>
 
       <section class="game-area" aria-label="Gobby's Garden Dash game">
         <canvas id="gameCanvas" width="960" height="540" aria-label="Game area"></canvas>
@@ -55,6 +83,7 @@
             <p class="eyebrow" id="endEyebrow">Nice collecting!</p>
             <h2 id="endTitle">Gobby is proud</h2>
             <p class="final-score"><span id="finalScore">0</span> points</p>
+            <p class="points-earned" id="pointsEarned">Points saved: 0</p>
             <p id="bestScore">Best: 0</p>
             <button class="play-button" id="againButton" type="button">Play again <span aria-hidden="true">↻</span></button>
           </div>

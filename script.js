@@ -11,6 +11,49 @@ const soundButton = document.getElementById("soundButton");
 const soundIcon = document.getElementById("soundIcon");
 const leftButton = document.getElementById("leftButton");
 const rightButton = document.getElementById("rightButton");
+const shopButton = document.getElementById("shopButton");
+const settingsButton = document.getElementById("settingsButton");
+const shopOverlay = document.getElementById("shopOverlay");
+const settingsOverlay = document.getElementById("settingsOverlay");
+const skinGrid = document.getElementById("skinGrid");
+const wallpaperGrid = document.getElementById("wallpaperGrid");
+const pointsValue = document.getElementById("pointsValue");
+
+const skins = [
+  { id: "classic", name: "Classic Gobby", price: 100, luck: 1.1, filter: "none", glow: "#f2a47d" },
+  { id: "golden", name: "Golden Gobby", price: 250, luck: 1.3, filter: "sepia(1) saturate(3) brightness(1.05)", glow: "#f2c94c" },
+  { id: "rainbow", name: "Rainbow Gobby", price: 600, luck: 1.6, filter: "hue-rotate(125deg) saturate(2)", glow: "#cc83f2" },
+  { id: "ninja", name: "Ninja Gobby", price: 1500, luck: 2, filter: "grayscale(.7) brightness(.65) contrast(1.25)", glow: "#586579" },
+  { id: "zombie", name: "Zombie Gobby", price: 3500, luck: 2.5, filter: "hue-rotate(65deg) saturate(1.7)", glow: "#83c66a" },
+  { id: "cyber", name: "Cyber Gobby", price: 8000, luck: 3.1, filter: "hue-rotate(175deg) saturate(2.2)", glow: "#56e9ef" },
+  { id: "lava", name: "Lava Gobby", price: 20000, luck: 3.8, filter: "hue-rotate(320deg) saturate(2.4) brightness(1.15)", glow: "#ff603d" },
+  { id: "galaxy", name: "Galaxy Gobby", price: 50000, luck: 4.6, filter: "hue-rotate(230deg) saturate(2)", glow: "#9b7bff" },
+  { id: "diamond", name: "Diamond Gobby", price: 125000, luck: 5.5, filter: "hue-rotate(160deg) brightness(1.35) saturate(.8)", glow: "#9df4f3" },
+  { id: "void", name: "Void God Gobby", price: 300000, luck: 7, filter: "grayscale(1) brightness(.32) contrast(1.5)", glow: "#a36cff" }
+];
+
+const wallpapers = [
+  { id: "monogram", name: "Gobby Monogram" },
+  { id: "cyber-grid", name: "Neon Cyber Grid" },
+  { id: "comic-strip", name: "Comic Strip Gobby" },
+  { id: "nebula", name: "Cosmic Nebula" },
+  { id: "gold-vault", name: "24K Gold Vault" }
+];
+
+const progressKey = "gobbyGardenProgress";
+const savedProgress = JSON.parse(localStorage.getItem(progressKey) || "{}") || {};
+const validSkinIds = new Set(skins.map(skin => skin.id));
+const progress = {
+  points: Number.isSafeInteger(savedProgress.points) && savedProgress.points >= 0 ? savedProgress.points : 0,
+  ownedSkins: Array.isArray(savedProgress.ownedSkins)
+    ? [...new Set(savedProgress.ownedSkins.filter(id => validSkinIds.has(id)))]
+    : [],
+  selectedSkin: savedProgress.selectedSkin === "starter" || validSkinIds.has(savedProgress.selectedSkin)
+    ? savedProgress.selectedSkin
+    : "starter",
+  wallpaper: wallpapers.some(wallpaper => wallpaper.id === savedProgress.wallpaper) ? savedProgress.wallpaper : "monogram"
+};
+if (progress.selectedSkin !== "starter" && !progress.ownedSkins.includes(progress.selectedSkin)) progress.selectedSkin = "starter";
 
 const gobby = new Image();
 gobby.src = "./gobby.svg";
@@ -76,9 +119,60 @@ function startGame() {
   state.lastTime = performance.now();
   startOverlay.classList.add("hidden");
   endOverlay.classList.add("hidden");
+  setMenuAvailability();
   updateHud();
   requestAnimationFrame(loop);
   beep(440, 0.12);
+}
+
+function saveProgress() {
+  localStorage.setItem(progressKey, JSON.stringify(progress));
+}
+
+function currentSkin() {
+  return skins.find(skin => skin.id === progress.selectedSkin) || { luck: 1, filter: "none", glow: "transparent" };
+}
+
+function setMenuAvailability() {
+  shopButton.disabled = state.running;
+  settingsButton.disabled = state.running;
+}
+
+function renderShop() {
+  pointsValue.textContent = progress.points.toLocaleString();
+  skinGrid.innerHTML = skins.map(skin => {
+    const owned = progress.ownedSkins.includes(skin.id);
+    const equipped = progress.selectedSkin === skin.id;
+    const action = equipped ? "Equipped" : owned ? "Equip" : `${skin.price.toLocaleString()} points`;
+    return `
+      <article class="skin-card${equipped ? " equipped" : ""}">
+        <div class="skin-preview"><img src="./gobby.svg" alt="" style="filter:${skin.filter};--skin-glow:${skin.glow}"></div>
+        <h3>${skin.name}</h3>
+        <p>${skin.luck.toFixed(1)}× luck</p>
+        <button class="shop-action" type="button" data-skin-id="${skin.id}" ${equipped ? "disabled" : ""}>
+          ${owned ? action : `Unlock · ${action}`}
+        </button>
+      </article>`;
+  }).join("");
+}
+
+function renderWallpapers() {
+  wallpaperGrid.innerHTML = wallpapers.map(wallpaper => `
+    <button class="wallpaper-option${progress.wallpaper === wallpaper.id ? " selected" : ""}" type="button" data-wallpaper-id="${wallpaper.id}" aria-pressed="${progress.wallpaper === wallpaper.id}">
+      <span class="wallpaper-swatch" data-wallpaper="${wallpaper.id}" aria-hidden="true"></span>
+      <span>${wallpaper.name}</span>
+    </button>`).join("");
+}
+
+function openPanel(panel) {
+  shopOverlay.classList.add("hidden");
+  settingsOverlay.classList.add("hidden");
+  panel.classList.remove("hidden");
+}
+
+function closePanels() {
+  shopOverlay.classList.add("hidden");
+  settingsOverlay.classList.add("hidden");
 }
 
 function updateHud() {
@@ -155,7 +249,7 @@ function loop(now) {
         beep(150, 0.18, 0.07);
         canvas.animate([{ transform: "translateX(-5px)" }, { transform: "translateX(5px)" }, { transform: "translateX(0)" }], { duration: 220 });
       } else {
-        state.score += 10;
+        state.score += Math.round(10 * currentSkin().luck);
         burst(item.x, item.y, "#84a95b");
         beep(620 + Math.min(state.score, 300), 0.08, 0.04);
       }
@@ -268,6 +362,10 @@ function draw() {
   ctx.translate(state.player.x, state.player.y);
   const scale = state.player.width / 108;
   ctx.scale(scale, scale);
+  const skin = currentSkin();
+  ctx.filter = skin.filter;
+  ctx.shadowColor = skin.glow;
+  ctx.shadowBlur = 12;
   ctx.drawImage(gobby, -54, -46, 108, 92);
   ctx.restore();
 
@@ -282,10 +380,15 @@ function draw() {
 }
 
 function endGame() {
+  if (!state.running) return;
   state.running = false;
+  progress.points += state.score;
+  saveProgress();
+  setMenuAvailability();
   const best = Math.max(state.score, Number(localStorage.getItem("gobbyGardenBest") || 0));
   localStorage.setItem("gobbyGardenBest", best);
   document.getElementById("finalScore").textContent = state.score;
+  document.getElementById("pointsEarned").textContent = `Points saved: ${state.score.toLocaleString()}`;
   document.getElementById("bestScore").textContent = `Best: ${best}`;
   document.getElementById("endEyebrow").textContent = state.score >= 100 ? "Amazing harvest!" : "Nice collecting!";
   document.getElementById("endTitle").textContent = state.score >= 100 ? "Gobby is delighted" : "Gobby is proud";
@@ -332,5 +435,58 @@ soundButton.addEventListener("click", () => {
   if (!state.muted) beep(520, 0.1);
 });
 
+shopButton.addEventListener("click", () => {
+  renderShop();
+  openPanel(shopOverlay);
+});
+
+settingsButton.addEventListener("click", () => {
+  renderWallpapers();
+  openPanel(settingsOverlay);
+});
+
+skinGrid.addEventListener("click", event => {
+  const button = event.target.closest("[data-skin-id]");
+  if (!button) return;
+  const skin = skins.find(item => item.id === button.dataset.skinId);
+  if (!skin) return;
+
+  if (progress.ownedSkins.includes(skin.id)) {
+    progress.selectedSkin = skin.id;
+  } else if (progress.points >= skin.price) {
+    progress.points -= skin.price;
+    progress.ownedSkins.push(skin.id);
+    progress.selectedSkin = skin.id;
+  } else {
+    button.textContent = "Not enough points";
+    return;
+  }
+  saveProgress();
+  renderShop();
+});
+
+wallpaperGrid.addEventListener("click", event => {
+  const button = event.target.closest("[data-wallpaper-id]");
+  if (!button) return;
+  const wallpaper = wallpapers.find(item => item.id === button.dataset.wallpaperId);
+  if (!wallpaper) return;
+  progress.wallpaper = wallpaper.id;
+  document.body.dataset.wallpaper = wallpaper.id;
+  saveProgress();
+  renderWallpapers();
+});
+
+document.querySelectorAll("[data-close-panel]").forEach(button => button.addEventListener("click", closePanels));
+document.querySelectorAll(".feature-overlay").forEach(panel => {
+  panel.addEventListener("click", event => {
+    if (event.target === panel) closePanels();
+  });
+});
+window.addEventListener("keydown", event => {
+  if (event.key === "Escape") closePanels();
+});
+
+document.body.dataset.wallpaper = progress.wallpaper;
+setMenuAvailability();
 resizeCanvas();
 draw();
