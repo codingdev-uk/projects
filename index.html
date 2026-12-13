@@ -1,61 +1,59 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PC Repair Simulator</title>
+  <meta name="theme-color" content="#101722">
+  <title>Circuit Lab — Motor & Battery</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Circuit Lab home"><span class="brand-mark">C</span><span>CIRCUIT <b>LAB</b></span></a>
+    <div class="project-name"><span class="dot"></span> Motor &amp; battery <span class="saved">Saved</span></div>
+    <button class="run-button" id="runButton" type="button"><span aria-hidden="true">▶</span> Run simulation</button>
+  </header>
 
-<header>
-  <h1>🔧 PC REPAIR SIMULATOR</h1>
-  <button onclick="toggleObjective()">📋 Objectives</button>
-</header>
-
-<main>
-  <section class="workshop">
-    <div class="objective-box" id="objective">
-      <h2>📋 Current Objective</h2>
-      <p>Fix the issue on the motherboard</p>
-      <small id="progressText">0 / 7 components installed</small>
-      <div class="progress">
-        <div class="bar" id="bar"></div>
+  <main>
+    <section class="editor" aria-label="Circuit editor">
+      <div class="editor-heading">
+        <div><p class="eyebrow">ELECTRONICS WORKSPACE</p><h1>Build a simple circuit</h1></div>
+        <button class="subtle-button" id="clearButton" type="button">Clear wires</button>
       </div>
-    </div>
-
-    <h2>🖥️ Computer Workbench</h2>
-
-    <div class="computer">
-      <div class="screen" id="screen">
-        <span id="screenText">⚠ NO SIGNAL<br>Computer not working</span>
+      <div class="workspace" id="workspace" aria-label="Circuit workplane">
+        <div class="plane-label"><span class="plane-dot"></span> WORKPLANE <span class="plane-units">mm</span></div>
+        <svg class="wires" id="wireLayer" aria-hidden="true"></svg>
+        <article class="part battery" id="battery" aria-label="9 volt battery">
+          <div class="part-heading"><span class="part-icon battery-icon" aria-hidden="true">▰</span><div><strong>9V battery</strong><small>Power source</small></div><span class="drag-grip" aria-hidden="true">⠿</span></div>
+          <div class="battery-body"><span class="battery-cap"></span><span class="battery-label">9V</span><span class="battery-brand">ALKALINE</span></div>
+          <button class="terminal positive" data-terminal="battery+" type="button" aria-label="Battery positive terminal">+</button>
+          <button class="terminal negative" data-terminal="battery-" type="button" aria-label="Battery negative terminal">−</button>
+        </article>
+        <article class="part motor" id="motor" aria-label="DC motor">
+          <div class="part-heading"><span class="part-icon motor-icon" aria-hidden="true">↻</span><div><strong>DC motor</strong><small id="motorState">Unpowered</small></div><span class="drag-grip" aria-hidden="true">⠿</span></div>
+          <div class="motor-body"><div class="motor-can"><div class="motor-rotor"><span></span><span></span><span></span></div></div><div class="motor-shaft"></div><div class="motor-propeller"><i></i><i></i><i></i></div></div>
+          <button class="terminal motor-positive" data-terminal="motor+" type="button" aria-label="Motor positive terminal">M+</button>
+          <button class="terminal motor-negative" data-terminal="motor-" type="button" aria-label="Motor negative terminal">M−</button>
+        </article>
+        <div class="workspace-hint" id="workspaceHint">Select a terminal, then select another to add a wire.</div>
+        <div class="zoom-controls" aria-label="Workspace controls"><button type="button" aria-label="Zoom out" disabled>−</button><span>100%</span><button type="button" aria-label="Zoom in" disabled>+</button></div>
       </div>
+      <div class="statusbar"><span class="status-indicator" id="statusIndicator"></span><span id="statusText" role="status" aria-live="polite">Circuit is open — connect all four terminals to power the motor.</span><span class="voltage">9.0 V</span></div>
+    </section>
 
-      <div class="parts-installed">
-        <div class="slot" data-part="Motherboard"><strong>🟩</strong>Motherboard</div>
-        <div class="slot" data-part="CPU"><strong>🧠</strong>CPU</div>
-        <div class="slot" data-part="RAM"><strong>📟</strong>RAM</div>
-        <div class="slot" data-part="Power Supply"><strong>🔋</strong>Power Supply</div>
-        <div class="slot" data-part="Graphics Card"><strong>🎮</strong>Graphics Card</div>
-        <div class="slot" data-part="Screen Cable"><strong>🔌</strong>Screen Cable</div>
-        <div class="slot" data-part="Screen"><strong>🖥️</strong>Screen</div>
+    <aside class="sidebar" aria-label="Components and instructions">
+      <div class="sidebar-tabs"><button class="tab active" type="button">Components</button><button class="tab" type="button" disabled>Inspector</button></div>
+      <div class="sidebar-content">
+        <label class="search-box"><span aria-hidden="true">⌕</span><input type="search" placeholder="Search components" aria-label="Search components" disabled></label>
+        <p class="section-label">IN THIS CIRCUIT <span>2</span></p>
+        <div class="component-row"><span class="list-icon battery-list-icon">▰</span><span><strong>9V battery</strong><small>Power source · 9 V</small></span><span class="component-check">✓</span></div>
+        <div class="component-row"><span class="list-icon motor-list-icon">↻</span><span><strong>DC motor</strong><small>Output · 2 terminals</small></span><span class="component-check">✓</span></div>
+        <div class="help-card"><span class="help-icon">✦</span><div><strong>Make it spin</strong><p>Connect battery + to motor M+, then connect battery − to motor M−. Click <b>Run simulation</b> to see it work.</p></div></div>
+        <div class="legend"><p class="section-label">CONNECTIONS</p><div><i class="legend-dot red"></i> Positive wire</div><div><i class="legend-dot black"></i> Negative wire</div></div>
       </div>
-    </div>
-
-    <p class="message" id="message">
-      Select an item from the parts menu to install it.
-    </p>
-  </section>
-
-  <aside class="inventory">
-    <h2>📦 Parts Menu</h2>
-    <p>Available components:</p>
-    <div id="items"></div>
-  </aside>
-</main>
-
-<script src="script.js"></script>
+      <footer class="sidebar-footer"><span class="green-pulse"></span> Simulation ready <span class="version">DC CIRCUIT · 01</span></footer>
+    </aside>
+  </main>
+  <script src="script.js"></script>
 </body>
 </html>
-  
