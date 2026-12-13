@@ -45,6 +45,8 @@
             <div class="computer-top"><span></span><span></span><span></span></div>
             <div class="computer-window">
               <div class="board-trace trace-one"></div><div class="board-trace trace-two"></div>
+              <div class="gear gear-large" aria-hidden="true"></div>
+              <div class="gear gear-small" aria-hidden="true"></div>
               <div class="board-chip"><span>PC</span></div>
               <div class="board-slot slot-cpu" data-slot="cpu"><span>CPU</span><i></i></div>
               <div class="board-slot slot-memory" data-slot="memory"><span>RAM</span><i></i></div>
@@ -101,6 +103,21 @@
               <circle cx="80" cy="203" r="3" fill="#80e4b7"/><circle cx="281" cy="91" r="3" fill="#80e4b7"/><circle cx="288" cy="225" r="4" fill="#80e4b7"/>
             </svg>
             <p class="reveal-message">Your computer is ready. Gobby says thanks! <span aria-hidden="true">♥</span></p>
+            <section class="gobby-game" aria-labelledby="gameTitle">
+              <h3 id="gameTitle">Gobby's Great Escape</h3>
+              <p class="game-instructions" id="gameInstructions">Press Space or ↑ to jump, or tap the game. Dodge the yarn balls!</p>
+              <div class="game-stage">
+                <canvas id="gobbyCanvas" width="640" height="200" tabindex="0" role="img" aria-label="Gobby runs along the ground and jumps over yarn ball obstacles." aria-describedby="gameInstructions"></canvas>
+                <div class="game-overlay" id="gameOverlay">
+                  <span id="gameOverlayText">Ready to play?</span>
+                  <button class="game-start" id="gameStart" type="button">Start game</button>
+                </div>
+              </div>
+              <div class="game-footer">
+                <span id="gameScore">Score: 0</span>
+                <span id="gameStatus" role="status" aria-live="polite">Jump to dodge the yarn!</span>
+              </div>
+            </section>
             <button class="reveal-reset" id="revealReset" type="button">Build another computer</button>
           </div>
         </section>
