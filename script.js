@@ -47,7 +47,7 @@ function drawWires() {
 }
 
 function circuitIsComplete() {
-  const pairs = wires.map(pair => new Set(pair.map(name => name)));
+  const pairs = wires.map(pair => new Set(pair));
   const connected = (a, b) => pairs.some(pair => pair.has(a) && pair.has(b));
   return connected("battery+", "motor+") && connected("battery-", "motor-");
 }
@@ -67,8 +67,9 @@ function updateCircuitStatus() {
     statusText.textContent = "Circuit complete — run the simulation to power the motor.";
     hint.textContent = "Connections complete · ready to simulate";
   } else {
+    const remainingWires = 2 - wires.length;
     statusText.textContent = wires.length
-      ? `Circuit is open — ${4 - wires.length} more connection${wires.length === 3 ? "" : "s"} needed.`
+      ? `Circuit is open — ${remainingWires} more wire${remainingWires === 1 ? "" : "s"} needed.`
       : "Circuit is open — connect all four terminals to power the motor.";
     hint.textContent = selectedTerminal
       ? `Selected ${terminalLabel(selectedTerminal)} — choose a free terminal.`
