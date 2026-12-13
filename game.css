@@ -1,0 +1,31 @@
+.gear-icon { background: #4a4233; color: #f0c972; }
+.part-gears { grid-area: 2 / 3; }
+.gears-visual { display: flex; align-items: center; justify-content: center; gap: 1px; color: #f0c972; }
+.gears-visual span:first-child { font-size: 30px; }
+.gears-visual span:last-child { margin-left: -5px; font-size: 22px; color: #c99e4f; }
+.slot-gears { top: 101px; right: 8px; }
+.game-panel { margin: 14px auto 8px; }
+.game-panel[hidden] { display: none; }
+.game-panel h3 { margin: 0 0 6px; color: #f4f8f6; font-size: 17px; }
+.game-instructions { margin: 0 0 8px; color: #aab8c5; font-size: 10px; }
+.game-score { margin-bottom: 5px; color: #80e4b7; font-size: 10px; font-weight: 700; }
+#gameCanvas { display: block; width: 100%; height: 190px; border: 1px solid #405366; border-radius: 8px; background: #172632; }
+.game-over-message { margin: 8px 0; color: #f0c972; font-size: 11px; }
+.game-controls { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 9px; }
+.play-game-button, .jump-button { border: 1px solid #4d9a76; border-radius: 8px; padding: 9px 13px; background: #214334; color: #c3f5d9; font-size: 11px; font-weight: 650; cursor: pointer; }
+.play-game-button:hover, .jump-button:hover { border-color: #80e4b7; color: white; }
+.jump-button { min-width: 90px; background: #253242; border-color: #415064; color: #e8edf5; }
+.jump-button:disabled { opacity: .5; cursor: default; }
+.reveal-card.playing .reveal-kicker,
+.reveal-card.playing > h2,
+.reveal-card.playing .gobby-picture,
+.reveal-card.playing .reveal-message,
+.reveal-card.playing #playGameButton,
+.reveal-card.playing #revealReset { display: none; }
+@media (max-width: 540px) {
+  .part-gears { grid-area: 5 / 1; }
+  .part-power { grid-area: 5 / 2; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gears-visual span { animation: none; }
+}
