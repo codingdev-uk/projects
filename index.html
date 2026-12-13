@@ -4,54 +4,123 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#101722">
-  <title>Circuit Lab — Motor & Battery</title>
+  <title>PC Builder — Build for Gobby</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="#" aria-label="Circuit Lab home"><span class="brand-mark">C</span><span>CIRCUIT <b>LAB</b></span></a>
-    <div class="project-name"><span class="dot"></span> Motor &amp; battery <span class="saved">Saved</span></div>
-    <button class="run-button" id="runButton" type="button"><span aria-hidden="true">▶</span> Run simulation</button>
+    <a class="brand" href="#" aria-label="PC Builder home"><span class="brand-mark">P</span><span>PC <b>BUILDER</b></span></a>
+    <div class="project-name"><span class="dot"></span> Gobby's computer <span class="saved">Saved</span></div>
+    <button class="reset-button" id="resetButton" type="button">Reset build</button>
   </header>
 
   <main>
-    <section class="editor" aria-label="Circuit editor">
+    <section class="editor" aria-label="Computer assembly workspace">
       <div class="editor-heading">
-        <div><p class="eyebrow">ELECTRONICS WORKSPACE</p><h1>Build a simple circuit</h1></div>
-        <button class="subtle-button" id="clearButton" type="button">Clear wires</button>
+        <div><p class="eyebrow">YOUR FIRST BUILD</p><h1>Build a computer for Gobby</h1></div>
+        <span class="progress-pill" id="progressText">0 of 5 connected</span>
       </div>
-      <div class="workspace" id="workspace" aria-label="Circuit workplane">
-        <div class="plane-label"><span class="plane-dot"></span> WORKPLANE <span class="plane-units">mm</span></div>
-        <svg class="wires" id="wireLayer" aria-hidden="true"></svg>
-        <article class="part battery" id="battery" aria-label="9 volt battery">
-          <div class="part-heading"><span class="part-icon battery-icon" aria-hidden="true">▰</span><div><strong>9V battery</strong><small>Power source</small></div><span class="drag-grip" aria-hidden="true">⠿</span></div>
-          <div class="battery-body"><span class="battery-cap"></span><span class="battery-label">9V</span><span class="battery-brand">ALKALINE</span></div>
-          <button class="terminal positive" data-terminal="battery+" type="button" aria-label="Battery positive terminal">+</button>
-          <button class="terminal negative" data-terminal="battery-" type="button" aria-label="Battery negative terminal">−</button>
-        </article>
-        <article class="part motor" id="motor" aria-label="DC motor">
-          <div class="part-heading"><span class="part-icon motor-icon" aria-hidden="true">↻</span><div><strong>DC motor</strong><small id="motorState">Unpowered</small></div><span class="drag-grip" aria-hidden="true">⠿</span></div>
-          <div class="motor-body"><div class="motor-can"><div class="motor-rotor"><span></span><span></span><span></span></div></div><div class="motor-shaft"></div><div class="motor-propeller"><i></i><i></i><i></i></div></div>
-          <button class="terminal motor-positive" data-terminal="motor+" type="button" aria-label="Motor positive terminal">M+</button>
-          <button class="terminal motor-negative" data-terminal="motor-" type="button" aria-label="Motor negative terminal">M−</button>
-        </article>
-        <div class="workspace-hint" id="workspaceHint">Select a terminal, then select another to add a wire.</div>
-        <div class="zoom-controls" aria-label="Workspace controls"><button type="button" aria-label="Zoom out" disabled>−</button><span>100%</span><button type="button" aria-label="Zoom in" disabled>+</button></div>
+      <div class="workspace" id="workspace">
+        <div class="plane-label"><span class="plane-dot"></span> ASSEMBLY BAY <span class="plane-units">PC-01</span></div>
+        <div class="assembly-board">
+          <article class="part part-cpu" data-part="cpu">
+            <div class="part-heading"><span class="part-icon cpu-icon" aria-hidden="true">▦</span><div><strong>Processor</strong><small>CPU · the computer's brain</small></div></div>
+            <div class="part-visual cpu-visual"><span>CORE</span><i></i></div>
+            <button class="connect-button" type="button" aria-pressed="false">Connect part</button>
+            <span class="part-status">Not connected</span>
+          </article>
+          <article class="part part-memory" data-part="memory">
+            <div class="part-heading"><span class="part-icon memory-icon" aria-hidden="true">▥</span><div><strong>Memory</strong><small>RAM · short-term memory</small></div></div>
+            <div class="part-visual ram-visual"><i></i><i></i><i></i><i></i></div>
+            <button class="connect-button" type="button" aria-pressed="false">Connect part</button>
+            <span class="part-status">Not connected</span>
+          </article>
+          <article class="part part-graphics" data-part="graphics">
+            <div class="part-heading"><span class="part-icon graphics-icon" aria-hidden="true">▰</span><div><strong>Graphics card</strong><small>GPU · draws the pictures</small></div></div>
+            <div class="part-visual gpu-visual"><span class="gpu-fan"></span><span class="gpu-fan"></span><span class="gpu-port"></span></div>
+            <button class="connect-button" type="button" aria-pressed="false">Connect part</button>
+            <span class="part-status">Not connected</span>
+          </article>
+          <div class="computer" aria-label="Computer tower with motherboard">
+            <div class="computer-top"><span></span><span></span><span></span></div>
+            <div class="computer-window">
+              <div class="board-trace trace-one"></div><div class="board-trace trace-two"></div>
+              <div class="board-chip"><span>PC</span></div>
+              <div class="board-slot slot-cpu" data-slot="cpu"><span>CPU</span><i></i></div>
+              <div class="board-slot slot-memory" data-slot="memory"><span>RAM</span><i></i></div>
+              <div class="board-slot slot-graphics" data-slot="graphics"><span>GPU</span><i></i></div>
+              <div class="board-slot slot-storage" data-slot="storage"><span>SSD</span><i></i></div>
+              <div class="board-slot slot-power" data-slot="power"><span>PSU</span><i></i></div>
+              <div class="case-fan"><i></i><i></i><i></i><i></i></div>
+            </div>
+            <div class="computer-foot"></div>
+            <p class="computer-caption">YOUR COMPUTER</p>
+          </div>
+          <article class="part part-storage" data-part="storage">
+            <div class="part-heading"><span class="part-icon storage-icon" aria-hidden="true">▱</span><div><strong>Storage drive</strong><small>SSD · keeps your files</small></div></div>
+            <div class="part-visual ssd-visual"><span>1 TB</span><i></i></div>
+            <button class="connect-button" type="button" aria-pressed="false">Connect part</button>
+            <span class="part-status">Not connected</span>
+          </article>
+          <article class="part part-power" data-part="power">
+            <div class="part-heading"><span class="part-icon power-icon" aria-hidden="true">ϟ</span><div><strong>Power supply</strong><small>PSU · powers every part</small></div></div>
+            <div class="part-visual psu-visual"><span class="psu-fan"></span><span class="psu-cable"></span></div>
+            <button class="connect-button" type="button" aria-pressed="false">Connect part</button>
+            <span class="part-status">Not connected</span>
+          </article>
+        </div>
+        <div class="workspace-hint" id="workspaceHint">Connect each part to the computer to start the build.</div>
+        <section class="gobby-reveal" id="gobbyReveal" aria-hidden="true" aria-live="polite">
+          <div class="reveal-card">
+            <p class="reveal-kicker">BUILD COMPLETE · BEST CAT DESERVES THE BEST PC</p>
+            <h2><u>Gobby</u></h2>
+            <svg class="gobby-picture" viewBox="0 0 360 300" role="img" aria-labelledby="gobbyTitle gobbyDesc">
+              <title id="gobbyTitle">Gobby, a white cat</title>
+              <desc id="gobbyDesc">A fluffy white cat with green eyes, sitting happily among little stars.</desc>
+              <defs>
+                <radialGradient id="portraitBg"><stop stop-color="#334c58"/><stop offset="1" stop-color="#1b2935"/></radialGradient>
+                <linearGradient id="fur" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fffef9"/><stop offset="1" stop-color="#dce7e5"/></linearGradient>
+                <filter id="catShadow" x="-.2" y="-.2" width="1.4" height="1.5"><feDropShadow dx="0" dy="7" stdDeviation="7" flood-color="#071018" flood-opacity=".35"/></filter>
+              </defs>
+              <rect x="16" y="12" width="328" height="276" rx="25" fill="url(#portraitBg)"/>
+              <circle cx="180" cy="144" r="105" fill="#80e4b7" opacity=".08"/>
+              <path d="m63 75 13-21 7 28m197-7 12-21 7 28" fill="none" stroke="#80e4b7" stroke-width="3" stroke-linecap="round"/>
+              <path d="m88 76 8-46 43 31m94 0 43-31 8 46" fill="url(#fur)" stroke="#cbd7d5" stroke-width="3" stroke-linejoin="round" filter="url(#catShadow)"/>
+              <path d="m103 70 4-24 23 19m123 0 23-19 4 24" fill="#e9b9bd"/>
+              <path d="M91 96Q99 59 141 56q39-27 79 0 41 3 49 40 14 45-11 84-26 39-79 39t-79-39Q77 141 91 96Z" fill="url(#fur)" stroke="#d5dfdd" stroke-width="2" filter="url(#catShadow)"/>
+              <path d="M116 130q20-16 39 0-19 18-39 0m50 0q20-16 39 0-19 18-39 0" fill="#fff"/>
+              <ellipse cx="135" cy="130" rx="7" ry="11" fill="#84b995"/><ellipse cx="185" cy="130" rx="7" ry="11" fill="#84b995"/>
+              <ellipse cx="136" cy="131" rx="2.5" ry="7" fill="#18252b"/><ellipse cx="184" cy="131" rx="2.5" ry="7" fill="#18252b"/>
+              <circle cx="138" cy="127" r="2" fill="#fff"/><circle cx="186" cy="127" r="2" fill="#fff"/>
+              <path d="m151 155 9-6 9 6q-8 9-18 0" fill="#dc969d"/>
+              <path d="M160 160q-4 12-14 12m14-12q4 12 14 12" fill="none" stroke="#8c9897" stroke-width="2" stroke-linecap="round"/>
+              <path d="M122 158 63 148m59 20-60 6m135-16 59-10m-59 20 60 6" stroke="#aab7b5" stroke-width="2" stroke-linecap="round"/>
+              <path d="M119 216q-38 14-35 48 2 14 25 14h106q23 0 25-14 4-34-35-48-42 22-86 0Z" fill="url(#fur)" stroke="#d5dfdd" stroke-width="2"/>
+              <path d="M103 265q12-19 29 0m48 0q17-19 29 0" fill="none" stroke="#d5dfdd" stroke-width="7" stroke-linecap="round"/>
+              <path d="m48 118 5 10 11 2-8 7 2 11-10-6-10 6 2-11-8-7 11-2Zm260 38 4 8 9 2-7 6 2 9-8-5-8 5 2-9-7-6 9-2Z" fill="#f3d982"/>
+              <circle cx="80" cy="203" r="3" fill="#80e4b7"/><circle cx="281" cy="91" r="3" fill="#80e4b7"/><circle cx="288" cy="225" r="4" fill="#80e4b7"/>
+            </svg>
+            <p class="reveal-message">Your computer is ready. Gobby says thanks! <span aria-hidden="true">♥</span></p>
+            <button class="reveal-reset" id="revealReset" type="button">Build another computer</button>
+          </div>
+        </section>
       </div>
-      <div class="statusbar"><span class="status-indicator" id="statusIndicator"></span><span id="statusText" role="status" aria-live="polite">Circuit is open — connect all four terminals to power the motor.</span><span class="voltage">9.0 V</span></div>
+      <div class="statusbar" id="statusbar"><span class="status-indicator" id="statusIndicator"></span><span id="statusText" role="status" aria-live="polite">Computer not built yet — connect all five parts.</span><span class="build-label">5 PARTS</span></div>
     </section>
 
-    <aside class="sidebar" aria-label="Components and instructions">
-      <div class="sidebar-tabs"><button class="tab active" type="button">Components</button><button class="tab" type="button" disabled>Inspector</button></div>
+    <aside class="sidebar" aria-label="Parts and instructions">
+      <div class="sidebar-tabs"><span class="tab active">Components</span><span class="tab">Build guide</span></div>
       <div class="sidebar-content">
-        <label class="search-box"><span aria-hidden="true">⌕</span><input type="search" placeholder="Search components" aria-label="Search components" disabled></label>
-        <p class="section-label">IN THIS CIRCUIT <span>2</span></p>
-        <div class="component-row"><span class="list-icon battery-list-icon">▰</span><span><strong>9V battery</strong><small>Power source · 9 V</small></span><span class="component-check">✓</span></div>
-        <div class="component-row"><span class="list-icon motor-list-icon">↻</span><span><strong>DC motor</strong><small>Output · 2 terminals</small></span><span class="component-check">✓</span></div>
-        <div class="help-card"><span class="help-icon">✦</span><div><strong>Make it spin</strong><p>Connect battery + to motor M+, then connect battery − to motor M−. Click <b>Run simulation</b> to see it work.</p></div></div>
-        <div class="legend"><p class="section-label">CONNECTIONS</p><div><i class="legend-dot red"></i> Positive wire</div><div><i class="legend-dot black"></i> Negative wire</div></div>
+        <p class="section-label">PARTS LIST <span>5</span></p>
+        <div class="component-row"><span class="list-icon cpu-icon">▦</span><span><strong>Processor (CPU)</strong><small>The computer's brain</small></span><span class="component-check" data-check="cpu">○</span></div>
+        <div class="component-row"><span class="list-icon memory-icon">▥</span><span><strong>Memory (RAM)</strong><small>Holds active tasks</small></span><span class="component-check" data-check="memory">○</span></div>
+        <div class="component-row"><span class="list-icon graphics-icon">▰</span><span><strong>Graphics card (GPU)</strong><small>Creates the picture</small></span><span class="component-check" data-check="graphics">○</span></div>
+        <div class="component-row"><span class="list-icon storage-icon">▱</span><span><strong>Storage (SSD)</strong><small>Keeps files and games</small></span><span class="component-check" data-check="storage">○</span></div>
+        <div class="component-row"><span class="list-icon power-icon">ϟ</span><span><strong>Power supply (PSU)</strong><small>Sends power to the parts</small></span><span class="component-check" data-check="power">○</span></div>
+        <div class="help-card"><span class="help-icon">✦</span><div><strong>How to build</strong><p>Press <b>Connect part</b> on each component. When all five are fitted, meet Gobby!</p></div></div>
+        <div class="build-tip"><span aria-hidden="true">ⓘ</span> A real PC also needs a motherboard and a case. They're shown in the middle of your build.</div>
       </div>
-      <footer class="sidebar-footer"><span class="green-pulse"></span> Simulation ready <span class="version">DC CIRCUIT · 01</span></footer>
+      <footer class="sidebar-footer"><span class="green-pulse"></span> Assembly ready <span class="version">PC BUILDER · 01</span></footer>
     </aside>
   </main>
   <script src="script.js"></script>
