@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#101722">
   <title>PC Builder — Build for Gobby</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="game.css">
 </head>
 <body>
   <header class="topbar">
@@ -18,7 +19,7 @@
     <section class="editor" aria-label="Computer assembly workspace">
       <div class="editor-heading">
         <div><p class="eyebrow">YOUR FIRST BUILD</p><h1>Build a computer for Gobby</h1></div>
-        <span class="progress-pill" id="progressText">0 of 5 connected</span>
+        <span class="progress-pill" id="progressText">0 of 6 connected</span>
       </div>
       <div class="workspace" id="workspace">
         <div class="plane-label"><span class="plane-dot"></span> ASSEMBLY BAY <span class="plane-units">PC-01</span></div>
@@ -51,6 +52,7 @@
               <div class="board-slot slot-graphics" data-slot="graphics"><span>GPU</span><i></i></div>
               <div class="board-slot slot-storage" data-slot="storage"><span>SSD</span><i></i></div>
               <div class="board-slot slot-power" data-slot="power"><span>PSU</span><i></i></div>
+              <div class="board-slot slot-gears" data-slot="gears"><span>GEARS</span><i></i></div>
               <div class="case-fan"><i></i><i></i><i></i><i></i></div>
             </div>
             <div class="computer-foot"></div>
@@ -65,6 +67,12 @@
           <article class="part part-power" data-part="power">
             <div class="part-heading"><span class="part-icon power-icon" aria-hidden="true">ϟ</span><div><strong>Power supply</strong><small>PSU · powers every part</small></div></div>
             <div class="part-visual psu-visual"><span class="psu-fan"></span><span class="psu-cable"></span></div>
+            <button class="connect-button" type="button" aria-pressed="false">Connect part</button>
+            <span class="part-status">Not connected</span>
+          </article>
+          <article class="part part-gears" data-part="gears">
+            <div class="part-heading"><span class="part-icon gear-icon" aria-hidden="true">⚙</span><div><strong>Cooling gears</strong><small>Fans · keep the PC cool</small></div></div>
+            <div class="part-visual gears-visual" aria-hidden="true"><span>⚙</span><span>⚙</span></div>
             <button class="connect-button" type="button" aria-pressed="false">Connect part</button>
             <span class="part-status">Not connected</span>
           </article>
@@ -101,23 +109,37 @@
               <circle cx="80" cy="203" r="3" fill="#80e4b7"/><circle cx="281" cy="91" r="3" fill="#80e4b7"/><circle cx="288" cy="225" r="4" fill="#80e4b7"/>
             </svg>
             <p class="reveal-message">Your computer is ready. Gobby says thanks! <span aria-hidden="true">♥</span></p>
+            <button class="play-game-button" id="playGameButton" type="button">Play Gobby game</button>
+            <section class="game-panel" id="gamePanel" aria-label="Gobby runner game" hidden>
+              <h3>Gobby's Great Escape</h3>
+              <p class="game-instructions">Help Gobby hop over the gears! Press Space or ↑, or tap Jump.</p>
+              <div class="game-score" id="gameScore" aria-live="polite">Score: 0</div>
+              <canvas id="gameCanvas" width="640" height="190" aria-label="Gobby running across a field and jumping over spinning gears"></canvas>
+              <p class="game-over-message" id="gameOverMessage" role="status" hidden>Oh no, a gear! Try again?</p>
+              <div class="game-controls">
+                <button class="jump-button" id="jumpButton" type="button">Jump</button>
+                <button class="play-game-button" id="restartGameButton" type="button" hidden>Play again</button>
+                <button class="reveal-reset" id="backToGobbyButton" type="button">Back to Gobby</button>
+              </div>
+            </section>
             <button class="reveal-reset" id="revealReset" type="button">Build another computer</button>
           </div>
         </section>
       </div>
-      <div class="statusbar" id="statusbar"><span class="status-indicator" id="statusIndicator"></span><span id="statusText" role="status" aria-live="polite">Computer not built yet — connect all five parts.</span><span class="build-label">5 PARTS</span></div>
+      <div class="statusbar" id="statusbar"><span class="status-indicator" id="statusIndicator"></span><span id="statusText" role="status" aria-live="polite">Computer not built yet — connect all six parts.</span><span class="build-label">6 PARTS</span></div>
     </section>
 
     <aside class="sidebar" aria-label="Parts and instructions">
       <div class="sidebar-tabs"><span class="tab active">Components</span><span class="tab">Build guide</span></div>
       <div class="sidebar-content">
-        <p class="section-label">PARTS LIST <span>5</span></p>
+        <p class="section-label">PARTS LIST <span>6</span></p>
         <div class="component-row"><span class="list-icon cpu-icon">▦</span><span><strong>Processor (CPU)</strong><small>The computer's brain</small></span><span class="component-check" data-check="cpu">○</span></div>
         <div class="component-row"><span class="list-icon memory-icon">▥</span><span><strong>Memory (RAM)</strong><small>Holds active tasks</small></span><span class="component-check" data-check="memory">○</span></div>
         <div class="component-row"><span class="list-icon graphics-icon">▰</span><span><strong>Graphics card (GPU)</strong><small>Creates the picture</small></span><span class="component-check" data-check="graphics">○</span></div>
         <div class="component-row"><span class="list-icon storage-icon">▱</span><span><strong>Storage (SSD)</strong><small>Keeps files and games</small></span><span class="component-check" data-check="storage">○</span></div>
         <div class="component-row"><span class="list-icon power-icon">ϟ</span><span><strong>Power supply (PSU)</strong><small>Sends power to the parts</small></span><span class="component-check" data-check="power">○</span></div>
-        <div class="help-card"><span class="help-icon">✦</span><div><strong>How to build</strong><p>Press <b>Connect part</b> on each component. When all five are fitted, meet Gobby!</p></div></div>
+        <div class="component-row"><span class="list-icon gear-icon">⚙</span><span><strong>Cooling gears</strong><small>Fans keep the PC cool</small></span><span class="component-check" data-check="gears">○</span></div>
+        <div class="help-card"><span class="help-icon">✦</span><div><strong>How to build</strong><p>Press <b>Connect part</b> on each component. Fit all six parts to meet Gobby and unlock a game!</p></div></div>
         <div class="build-tip"><span aria-hidden="true">ⓘ</span> A real PC also needs a motherboard and a case. They're shown in the middle of your build.</div>
       </div>
       <footer class="sidebar-footer"><span class="green-pulse"></span> Assembly ready <span class="version">PC BUILDER · 01</span></footer>
