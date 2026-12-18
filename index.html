@@ -1,118 +1,255 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <title>International Call Tone Simulator</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ninja AutoBarista Pro | Automatic Espresso Machine</title>
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 2rem auto; padding: 0 1rem; }
-    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; margin: 1rem 0; }
-    button { padding: 0.9rem; font-size: 1rem; cursor: pointer; border-radius: 8px; border: 1px solid #ccc; background: #f8f8f8; }
-    button.active { background: #111; color: #fff; border-color: #111; }
-    #status { margin-top: 1rem; padding: 0.75rem; background: #f2f4f7; border-radius: 8px; }
+    :root {
+      --bg-dark: #121212;
+      --bg-card: #1e1e1e;
+      --accent: #d4a373;
+      --accent-hover: #e5b887;
+      --text-main: #f5f5f5;
+      --text-muted: #b0b0b0;
+      --border: #2e2e2e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      line-height: 1.6;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1a1a1a 0%, #2a211b 100%);
+      padding: 4rem 2rem;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+    }
+
+    header .badge {
+      display: inline-block;
+      background-color: var(--accent);
+      color: #121212;
+      font-weight: 700;
+      font-size: 0.8rem;
+      padding: 0.3rem 0.8rem;
+      border-radius: 20px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 1rem;
+    }
+
+    header h1 {
+      font-size: 2.8rem;
+      margin-bottom: 0.5rem;
+      letter-spacing: -0.5px;
+    }
+
+    header p {
+      color: var(--text-muted);
+      max-width: 600px;
+      margin: 0 auto 1.5rem;
+      font-size: 1.1rem;
+    }
+
+    .btn {
+      display: inline-block;
+      background-color: var(--accent);
+      color: #121212;
+      text-decoration: none;
+      font-weight: 600;
+      padding: 0.8rem 1.8rem;
+      border-radius: 6px;
+      transition: background 0.2s ease;
+    }
+
+    .btn:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 3rem 1.5rem;
+    }
+
+    h2 {
+      font-size: 1.8rem;
+      margin-bottom: 1.5rem;
+      border-left: 4px solid var(--accent);
+      padding-left: 0.8rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 3rem;
+    }
+
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.5rem;
+    }
+
+    .card h3 {
+      color: var(--accent);
+      margin-bottom: 0.5rem;
+      font-size: 1.2rem;
+    }
+
+    .card p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .drinks-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-bottom: 3rem;
+    }
+
+    .drink-pill {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 0.5rem 1rem;
+      border-radius: 20px;
+      font-size: 0.9rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background-color: var(--bg-card);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 1rem 1.2rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--accent);
+      width: 35%;
+    }
+
+    tr:last-child td, tr:last-child th {
+      border-bottom: none;
+    }
+
+    footer {
+      text-align: center;
+      padding: 2rem;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      border-top: 1px solid var(--border);
+    }
   </style>
 </head>
 <body>
-  <h1>Incoming Call Tone Simulator</h1>
-  <p>Pick a country to simulate its call-progress cadence (Web Audio API).</p>
-  <div class="grid" id="buttons"></div>
-  <button id="stopBtn">Stop Call</button>
-  <div id="status">Idle</div>
 
-  <script>
-    const PROFILES = {
-      us: {
-        label: "🇺🇸 USA (440 + 480 Hz)",
-        freqs: [440, 480],
-        pattern: [2000, 4000] // on, off
-      },
-      uk: {
-        label: "🇬🇧 UK (400 + 450 Hz)",
-        freqs: [400, 450],
-        pattern: [400, 200, 400, 2000]
-      },
-      au: {
-        label: "🇦🇺 Australia (400 + 425 + 450 Hz)",
-        freqs: [400, 425, 450],
-        pattern: [400, 200, 400, 2000]
-      },
-      jp: {
-        label: "🇯🇵 Japan (380 + 400 + 420 Hz)",
-        freqs: [380, 400, 420],
-        pattern: [1000, 2000]
-      }
-    };
+  <header>
+    <span class="badge">Bean-to-Cup Innovation</span>
+    <h1>Ninja AutoBarista Pro</h1>
+    <p>Café-quality espresso, filter coffee, and rapid cold brew at the touch of a button—powered by Grind IQ™ technology.</p>
+    <a href="#features" class="btn">Explore Features</a>
+  </header>
 
-    let ctx = null;
-    let timer = null;
-    let activeNodes = [];
-    let activeKey = null;
+  <main class="container">
+    <section id="features">
+      <h2>Standout Features</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>Grind IQ™ Technology</h3>
+          <p>Automatically weighs, doses, and calibrates across 50 grind settings by monitoring extraction flow rate and pressure.</p>
+        </div>
+        <div class="card">
+          <h3>Dual Interchangeable Hoppers</h3>
+          <p>Includes two 340g bean hoppers so you can effortlessly switch between caffeinated and decaf or different roast profiles.</p>
+        </div>
+        <div class="card">
+          <h3>5 Froth Presets</h3>
+          <p>Steams and whisks simultaneously with presets for Steamed Milk, Thin, Thick, Extra-Thick, and Cold Foam.</p>
+        </div>
+        <div class="card">
+          <h3>Custom User Profiles</h3>
+          <p>Save your preferred brew strength, drink size, temperature, and froth style across two dedicated profiles.</p>
+        </div>
+        <div class="card">
+          <h3>Effortless Maintenance</h3>
+          <p>Features auto-rinse cycles, a self-purging steam wand, and dishwasher-safe removable parts.</p>
+        </div>
+        <div class="card">
+          <h3>BrewTwo Function</h3>
+          <p>Pull two double espresso shots consecutively at the press of a button for quick morning prep.</p>
+        </div>
+      </div>
+    </section>
 
-    const statusEl = document.getElementById("status");
-    const buttonsEl = document.getElementById("buttons");
+    <section id="drinks">
+      <h2>13 One-Touch Drink Programmes</h2>
+      <div class="drinks-list">
+        <span class="drink-pill">Espresso</span>
+        <span class="drink-pill">Lungo</span>
+        <span class="drink-pill">Americano</span>
+        <span class="drink-pill">Cappuccino</span>
+        <span class="drink-pill">Latte</span>
+        <span class="drink-pill">Flat White</span>
+        <span class="drink-pill">Cortado</span>
+        <span class="drink-pill">Café Crema</span>
+        <span class="drink-pill">Filter Coffee</span>
+        <span class="drink-pill">Cold Brew</span>
+        <span class="drink-pill">Cold-Pressed</span>
+        <span class="drink-pill">Iced Latte</span>
+        <span class="drink-pill">Hot Water</span>
+      </div>
+    </section>
 
-    function stopCall() {
-      clearTimeout(timer);
-      timer = null;
-      activeNodes.forEach(({ osc, gain }) => {
-        try { osc.stop(); osc.disconnect(); gain.disconnect(); } catch {}
-      });
-      activeNodes = [];
-      activeKey = null;
-      document.querySelectorAll(".grid button").forEach(b => b.classList.remove("active"));
-      statusEl.textContent = "Call stopped.";
-    }
+    <section id="specs">
+      <h2>Technical Specifications</h2>
+      <table>
+        <tr>
+          <th>Power & Pressure</th>
+          <td>1650W | 15-Bar Pump with Thermoblock Heating</td>
+        </tr>
+        <tr>
+          <th>Grind Settings</th>
+          <td>50 Conical Stainless Steel Burr Settings</td>
+        </tr>
+        <tr>
+          <th>Water Tank Capacity</th>
+          <td>2.4 Litres (Removable with Water Filter)</td>
+        </tr>
+        <tr>
+          <th>Bean Hopper Capacity</th>
+          <td>2x 340g Interchangeable Hoppers</td>
+        </tr>
+        <tr>
+          <th>Dimensions & Weight</th>
+          <td>40.2 cm (H) x 27.2 cm (W) x 45.2 cm (D) | ~20.2 kg</td>
+        </tr>
+      </table>
+    </section>
+  </main>
 
-    function setToneState(freqs, isOn) {
-      activeNodes.forEach(({ osc, gain }) => {
-        try { osc.stop(); osc.disconnect(); gain.disconnect(); } catch {}
-      });
-      activeNodes = [];
-      if (!isOn) return;
+  <footer>
+    <p>Product showcase page for the Ninja AutoBarista Pro (Model AE1051UK / AE1052UK).</p>
+  </footer>
 
-      const masterGain = ctx.createGain();
-      masterGain.gain.value = 0.12 / freqs.length;
-      masterGain.connect(ctx.destination);
-
-      freqs.forEach(f => {
-        const osc = ctx.createOscillator();
-        osc.type = "sine";
-        osc.frequency.value = f;
-        osc.connect(masterGain);
-        osc.start();
-        activeNodes.push({ osc, gain: masterGain });
-      });
-    }
-
-    function startCall(key, btn) {
-      stopCall();
-      const profile = PROFILES[key];
-      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
-      if (ctx.state === "suspended") ctx.resume();
-
-      activeKey = key;
-      btn.classList.add("active");
-      statusEl.textContent = `Incoming call: ${profile.label}`;
-
-      let step = 0;
-      const tick = () => {
-        if (activeKey !== key) return;
-        const isOn = step % 2 === 0;
-        const duration = profile.pattern[step % profile.pattern.length];
-        setToneState(profile.freqs, isOn);
-        step++;
-        timer = setTimeout(tick, duration);
-      };
-      tick();
-    }
-
-    Object.entries(PROFILES).forEach(([key, profile]) => {
-      const btn = document.createElement("button");
-      btn.textContent = profile.label;
-      btn.addEventListener("click", () => startCall(key, btn));
-      buttonsEl.appendChild(btn);
-    });
-
-    document.getElementById("stopBtn").addEventListener("click", stopCall);
-  </script>
 </body>
 </html>
